@@ -1,4 +1,5 @@
 vllm==0.6.3.post1
+vllm[audio]==0.6.3.post1
 datasets
 transformers
 numpy

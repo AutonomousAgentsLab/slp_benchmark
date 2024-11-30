@@ -28,10 +28,10 @@ if __name__ == "__main__":
     {{- 'ASISSTANT:\\n' }}
     {%- endif %}"""
 
-    model_name = "gpt-omni/mini-omni"
-    dataset_name = "MagicLuke/UltraSuite"
-    data_folder = snapshot_download(repo_id=dataset_name, repo_type="dataset")
-    # dataset = load_dataset("MagicLuke/UltraSuite","cleft", trust_remote_code=True)
+    # model_name = "gpt-omni/mini-omni" # Ultravox # Qwen2-audio
+    model_name = "fixie-ai/ultravox-v0_4_1-llama-3_1-8b"
+    dataset_name = "MagicLuke/UltraSuite-Cleft-Audio"
+    dataset = load_dataset(dataset_name)
 
     # Load model
     llm = LLM(
@@ -46,3 +46,5 @@ if __name__ == "__main__":
     if tokenizer.chat_template is None:
         # In case the model does not have a chat template, create a default one
         tokenizer.chat_template = DEFAULT_CHAT_TEMPLATE
+
+    
