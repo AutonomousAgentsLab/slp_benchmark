@@ -1,0 +1,8 @@
+vllm==0.6.3.post1
+datasets
+transformers
+numpy
+pandas
+wandb
+matplotlib
+tueplots
