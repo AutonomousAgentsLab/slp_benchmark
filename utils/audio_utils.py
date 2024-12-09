@@ -2,12 +2,12 @@ import logging
 from utils.constants import AudioConfig
 # Create a logger for this module
 logger = logging.getLogger(__name__)
-
+import numpy as np
 import librosa
 
 SAMPLING_RATE = AudioConfig.SAMPLING_RATE
 
-def _resample(audio_arrary, orig_sr, target_sr=SAMPLING_RATE):
+def resample(audio, target_sr=SAMPLING_RATE):
     """
         Resample audio
         
@@ -17,55 +17,47 @@ def _resample(audio_arrary, orig_sr, target_sr=SAMPLING_RATE):
         Returns:
             audio: same dataset Audio object with resampled audio array
     """
+    array = np.array(audio["array"])
+    orig_sr = audio["sampling_rate"]
     
-    audio_arrary = librosa.resample(audio_arrary, orig_sr=orig_sr, target_sr=target_sr)
+    resampled_arrary = librosa.resample(array, orig_sr=orig_sr, target_sr=target_sr)
     
-    return audio_arrary
+    audio["array"] = resampled_arrary
+    audio["sampling_rate"] = target_sr
+    
+    return audio
 
 def extract_and_resample_audio(sample):
-    audio_array = sample["array"]
+    audio_array = np.array(sample["array"])
     sampling_rate = sample["sampling_rate"]
     
     audio_array = librosa.resample(audio_array, orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
 
-    return audio_array 
-    
-def extract_and_resample_audio_map(sample):
-    
-    sampling_rate = sample["audio"]["sampling_rate"]
-    
-    sample["audio"]["array"]= librosa.resample(sample["audio"]["array"], orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
-    sample["audio"]["sampling_rate"] = SAMPLING_RATE
-    
-    return sample
-    
-def construct_audio(sample):
+    return audio_array
+
+def ultravox_audio_input_template(audio_array, sr=SAMPLING_RATE):
     """
         Construct audio input
         
         Args:
-            sample: one sample from the datasets dataset item
+            audio_array: audio array
+            sr: sampling rate
             
         Returns:
-            audio (audio_array, sampling_rate): a tuple of audio array and sampling rate
+            audio: a dictionary containing audio array and sampling rate
     """
     
-    audio_array = sample["audio"]["array"]
-    sampling_rate = sample["audio"]["sampling_rate"]
+    return (audio_array, sr)
     
-    audio_array = librosa.resample(audio_array, orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
 
-    return (audio_array, SAMPLING_RATE)
+    
 
+def concat_audio_by_time_limit(grouped_dataset: dict, time_limit=AudioConfig.SEQUENCE_LENGTH_LIMIT):
 
-def audio_concate(dataset):
-    """
-
-    """
-    
-    AUDIO_LENGTH_LIMIT = 16000*30
+    # current_audio = []
+    # current_length = 0
+    # for audio in grouped_dataset["audio"]:
+        
     
     
-    
-    
-    return new_dataset
+    return grouped_dataset
