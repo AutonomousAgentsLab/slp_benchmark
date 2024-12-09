@@ -29,8 +29,8 @@ def main():
     #  - audio is a list of tuples (audio_array, sampling_rate)
     #  - prompt is the text prompt for the model
     
-    prompt = "You are a highly experienced Speech-Language Pathologist (SLP). Your task is to analyze the audio as an SLP would and provide a clear diagnosis based on your professional expertise. Focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with one of the following definitive outcomes: 'Healthy' (indicating typical speech-language development) or 'Unhealthy' (indicating potential concerns). Please provide a brief explanation for your conclusion."
-    audio = [(np.zeros(15*16000,dtype=np.float32), 16000)]
+    prompt = "You are a highly experienced Speech-Language Pathologist (SLP).  Would and provide a clear diagnosis based on your professional expertise. Focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with one of the following definitive outcomes: 'Healthy' (indicating typical speech-language development) or 'Unhealthy' (indicating potential concerns). Please provide a brief explanation for your conclusion."
+    # audio = [(np.zeros(15*16000,dtype=np.float32), 16000)]
     
     dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
     dataset = dataset.select(range(8))
