@@ -131,8 +131,10 @@ def concat_audio_by_speaker(dataset:Dataset)->Dataset:
     
     return speaker2data
 
+
 def prep_dataset(dataset):
-    
+    # input will be a initial dataset with key: audio, speaker, prompt, age
+    # output     
     # @TODO: implement this function
     raise NotImplementedError("prep_dataset function is not implemented yet")
     input_list = []
