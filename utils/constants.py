@@ -3,3 +3,9 @@ class AudioConfig:
     DURATION_LIMIT = 30
 
     SEQUENCE_LENGTH_LIMIT = SAMPLING_RATE * DURATION_LIMIT 
+    
+    
+class UltraVoxConfig:
+    TEMPERATURE = 0.2
+    MAX_TOKENS = 512
+    STOP_TOKEN = None

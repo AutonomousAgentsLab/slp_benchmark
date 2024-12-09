@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 from transformers import AutoTokenizer
 import torch
 from vllm import LLM, SamplingParams
-
+from utils.constants import UltraVoxConfig
 
 def init_ultravox(audio_count: int):
     """
@@ -27,10 +27,10 @@ def init_ultravox(audio_count: int):
               tensor_parallel_size=torch.cuda.device_count()
               )
     
-    stop_token_ids = None
-    sampling_params = SamplingParams(temperature=0.2,
-                                max_tokens=256,
-                                stop_token_ids=stop_token_ids)
+    
+    sampling_params = SamplingParams(temperature=UltraVoxConfig.TEMPERATURE,
+                                max_tokens=UltraVoxConfig.MAX_TOKENS,
+                                stop_token_ids=UltraVoxConfig.STOP_TOKEN)
         
     return llm, sampling_params
 
