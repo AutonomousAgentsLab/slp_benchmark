@@ -104,7 +104,7 @@ def prep_dataset(dataset):
     
     speaker2audio,speaker2info = _group_data_by_speaker(dataset)
 
-    print("speaker2audio:",speaker2audio)
+    # print("speaker2audio:",speaker2audio)
     
     # preprocess audio: resample, concatenate
     if not is_same_sr:

@@ -34,10 +34,8 @@ def main():
     
     dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
     dataset = dataset.select(range(8))
-    speaker2data, speaker2age = dataset_utils.prep_dataset(dataset)
-    
-    print(speaker2data)
-    print(speaker2age)
+    speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
+
     
     # 3. apply template to input
     # convert audio and prompt to ultravox input format which is like:
@@ -49,21 +47,19 @@ def main():
     #     }
     speaker2input_list = {}
     
-    for speaker in speaker2data.keys():
+    for speaker in speaker2audio.keys():
         speaker2input_list[speaker] = []
         
         speaker_info = {
-            "age": speaker2age[speaker]
+            "age": speaker2info[speaker]
         }
         
-        audio_list = [speaker2data[speaker][i:i+num_audio] for i in range(0, len(speaker2data[speaker]), num_audio)]
+        audio_list = [speaker2audio[speaker][i:i+num_audio] for i in range(0, len(speaker2audio[speaker]), num_audio)]
         for audio in audio_list:
             model_input = input_utils.ultravox_input_template(audio, prompt)
             speaker2input_list[speaker].append(model_input)
         
-    print(speaker2input_list[speaker][0])
-    # model_input = input_utils.ultravox_input_template(audio, prompt)
-    
+
     
     # # 4. generate output
     # # @TODO: create a output utils to handle the output
@@ -79,14 +75,6 @@ def main():
                 print(generated_text)
                 speaker2output_list[speaker].append(generated_text)
                 # logger.info("generated_text:{generated_text}")
-    
-    print(speaker2output_list[speaker][0])
-    # outputs = llm.generate(model_input, sampling_params)
-    
-    # for o in outputs:
-    #     generated_text = o.outputs[0].text
-    #     print(generated_text)
-    #     logger.info("generated_text:{generated_text}")
     
 
 
