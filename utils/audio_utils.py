@@ -2,70 +2,89 @@ import logging
 from utils.constants import AudioConfig
 # Create a logger for this module
 logger = logging.getLogger(__name__)
-
+import numpy as np
 import librosa
+from datasets import Dataset, Audio
 
 SAMPLING_RATE = AudioConfig.SAMPLING_RATE
 
-def _resample(audio_arrary, orig_sr, target_sr=SAMPLING_RATE):
-    """
-        Resample audio
-        
-        Args:
-            audio: dataset Audio object, which contains keys "array" and "sampling_rate" at least
-            
-        Returns:
-            audio: same dataset Audio object with resampled audio array
-    """
-    
-    audio_arrary = librosa.resample(audio_arrary, orig_sr=orig_sr, target_sr=target_sr)
-    
-    return audio_arrary
 
-def extract_and_resample_audio(sample):
-    audio_array = sample["array"]
-    sampling_rate = sample["sampling_rate"]
-    
-    audio_array = librosa.resample(audio_array, orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
-
-    return audio_array 
-    
-def extract_and_resample_audio_map(sample):
-    
-    sampling_rate = sample["audio"]["sampling_rate"]
-    
-    sample["audio"]["array"]= librosa.resample(sample["audio"]["array"], orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
-    sample["audio"]["sampling_rate"] = SAMPLING_RATE
-    
-    return sample
-    
-def construct_audio(sample):
+def ultravox_audio_input_template(audio_array, sr=SAMPLING_RATE):
     """
         Construct audio input
         
         Args:
-            sample: one sample from the datasets dataset item
+            audio_array: audio array
+            sr: sampling rate
             
         Returns:
-            audio (audio_array, sampling_rate): a tuple of audio array and sampling rate
+            audio: a dictionary containing audio array and sampling rate
     """
     
-    audio_array = sample["audio"]["array"]
-    sampling_rate = sample["audio"]["sampling_rate"]
+    return (audio_array, sr)
     
-    audio_array = librosa.resample(audio_array, orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
 
-    return (audio_array, SAMPLING_RATE)
-
-
-def audio_concate(dataset):
+def concat_audio_by_time_limit(audio_dataset: Dataset):
     """
+        Concatenate audio samples from the same speaker up to a certain length limit.
 
+        Args:
+            audio_dataset: A dataset containing key (audio, prompt)
+
+        Returns:
+            concat_audio_dataset: A dataset containing concatenated audio samples
     """
     
-    AUDIO_LENGTH_LIMIT = 16000*30
+    # raise NotImplementedError("concat_audio_by_speaker function is not implemented yet")
     
+    concat_audio_dataset = {
+        "audio": [],
+        "prompt": []
+    }
+    current_audio = []
+    current_length = 0
+    current_prompt = ""
     
+    for audio, prompt in zip(audio_dataset["audio"], audio_dataset["prompt"]):
+        audio_array = audio["array"]
+        length = len(audio_array)
+        if length > AudioConfig.SEQUENCE_LENGTH_LIMIT:
+            logger.warning(f'long audio clip detected with file name {audio["path"]}. Skipping...')
+            continue
+        if current_length + length > AudioConfig.SEQUENCE_LENGTH_LIMIT:
+            concat_audio = np.concatenate(current_audio)
+            audio_obj = {
+                "array": concat_audio,
+                "sampling_rate": AudioConfig.SAMPLING_RATE
+            }
+            
+            
+            
+            concat_audio_dataset["audio"].append(audio_obj)
+            concat_audio_dataset["prompt"].append(current_prompt)
+        
+            current_audio = []
+            current_length = 0
+            current_prompt = ""
+            
+        current_audio.append(audio_array)
+        current_length += length
+        current_prompt += "," + prompt
+        
+    if current_audio: # Add any remaining audio
+        concat_audio = np.concatenate(current_audio)
+        audio_obj = {
+            "array": concat_audio,
+            "sampling_rate": AudioConfig.SAMPLING_RATE
+        }
+        
+        concat_audio_dataset["audio"].append(audio_obj)
+        concat_audio_dataset["prompt"].append(current_prompt)
+        
     
+    concat_audio_dataset = Dataset.from_dict(concat_audio_dataset)
+    concat_audio_dataset = concat_audio_dataset.cast_column("audio", Audio())
     
-    return new_dataset
+    return concat_audio_dataset
+            
+    

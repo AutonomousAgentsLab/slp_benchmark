@@ -53,3 +53,4 @@ def ultravox_input_template(audio, question: str):
     }
     
     return ultravox_input
+
