@@ -14,11 +14,11 @@ from utils import constants
 from datasets import Dataset, DatasetDict, Audio
 
 from utils import model_utils, input_utils, audio_utils, logger, dataset_utils
-
+import time
 logger = logger.setup_logger(log_file="logs/project.log")
 
 def main():
-
+    start_time = time.time()
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
 
@@ -31,8 +31,11 @@ def main():
     
     dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
     # dataset = dataset.select(range(8))
+    tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
-
+    toc = time.time()
+    logger.info(f"Time taken to prepare dataset: {toc-tic}")
+    
     output_dict = {}
     for speaker in speaker2audio.keys():
         
@@ -71,23 +74,8 @@ def main():
     output_dict = DatasetDict(output_dict)
     output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.0")
     
-    # output_dict.push_to_hub("MagicLuke/Test",config_name="output")
-    # 5. Convert output dict to dataset dict
-    
-    
-    
-            
-            
-            
-        # for input in input_list:
-        #     outputs = llm.generate(input, sampling_params)
-            
-        #     for o in outputs:
-        #         generated_text = o.outputs[0].text
-        #         print("genearated_text:",generated_text)
-        #         speaker2output_list[speaker].append(generated_text)
-        #         # logger.info("generated_text:{generated_text}")
-    
+    end_time = time.time()
+    logger.info(f"Time taken: {end_time-start_time}")
 
 
 if __name__ == "__main__":

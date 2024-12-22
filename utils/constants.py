@@ -7,5 +7,5 @@ class AudioConfig:
     
 class UltraVoxConfig:
     TEMPERATURE = 0.2
-    MAX_TOKENS = 512
+    MAX_TOKENS = 4096
     STOP_TOKEN = None
