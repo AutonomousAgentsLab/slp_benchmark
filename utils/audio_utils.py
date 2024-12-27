@@ -29,7 +29,7 @@ def concat_audio_by_time_limit(audio_dataset: Dataset):
         Concatenate audio samples from the same speaker up to a certain length limit.
 
         Args:
-            audio_dataset: A dataset containing key (audio, prompt)
+            audio_dataset: A dataset containing key (audio, trans)
 
         Returns:
             concat_audio_dataset: A dataset containing concatenated audio samples
@@ -39,13 +39,13 @@ def concat_audio_by_time_limit(audio_dataset: Dataset):
     
     concat_audio_dataset = {
         "audio": [],
-        "prompt": []
+        "trans": []
     }
     current_audio = []
     current_length = 0
-    current_prompt = ""
+    current_trans = ""
     
-    for audio, prompt in zip(audio_dataset["audio"], audio_dataset["prompt"]):
+    for audio, trans in zip(audio_dataset["audio"], audio_dataset["trans"]):
         audio_array = audio["array"]
         length = len(audio_array)
         if length > AudioConfig.SEQUENCE_LENGTH_LIMIT:
@@ -59,17 +59,16 @@ def concat_audio_by_time_limit(audio_dataset: Dataset):
             }
             
             
-            
             concat_audio_dataset["audio"].append(audio_obj)
-            concat_audio_dataset["prompt"].append(current_prompt)
+            concat_audio_dataset["trans"].append(current_trans)
         
             current_audio = []
             current_length = 0
-            current_prompt = ""
+            current_trans = ""
             
         current_audio.append(audio_array)
         current_length += length
-        current_prompt += "," + prompt
+        current_trans += "," + trans
         
     if current_audio: # Add any remaining audio
         concat_audio = np.concatenate(current_audio)
@@ -79,7 +78,7 @@ def concat_audio_by_time_limit(audio_dataset: Dataset):
         }
         
         concat_audio_dataset["audio"].append(audio_obj)
-        concat_audio_dataset["prompt"].append(current_prompt)
+        concat_audio_dataset["trans"].append(current_trans)
         
     
     concat_audio_dataset = Dataset.from_dict(concat_audio_dataset)

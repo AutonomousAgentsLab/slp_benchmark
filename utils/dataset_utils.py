@@ -25,7 +25,7 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, dict):
             Example:
                 speaker2audio: DatasetDict({
                     36M: Dataset({
-                        features: ['audio', 'prompt'],
+                        features: ['audio', 'trans'],
                         num_rows: 8
                     })
                 })
@@ -39,7 +39,7 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, dict):
         # audio_array = extract_and_resample_audio(sample)
         speaker = sample["speaker"]
         if speaker not in speaker2audio:
-            speaker2audio[speaker] = {"audio": [], "prompt": []}
+            speaker2audio[speaker] = {"audio": [], "trans": []}
             speaker2info[speaker] = {
                 "age": sample["age"]
                 # More info can be added later
@@ -100,7 +100,7 @@ def prep_dataset(dataset):
     """
     
     is_concat_audio = True # @TODO: implement this
-    is_same_sr = False # @TODO: implement this
+    is_same_sr = False # @TODO: implement this (looks like ultavox can deal with different sampling rates)
     
     speaker2audio,speaker2info = _group_data_by_speaker(dataset)
 
@@ -116,14 +116,17 @@ def prep_dataset(dataset):
         
     if is_concat_audio:
         for speaker in speaker2audio.keys():
-            print("num of audio samples before:",len(speaker2audio[speaker]))
+            old_len = len(speaker2audio[speaker])
             speaker2audio[speaker] = concat_audio_by_time_limit(speaker2audio[speaker])
-            print("num of audio samples after:",len(speaker2audio[speaker]))
+            new_len = len(speaker2audio[speaker])
+            
+            logger.info(f"{old_len} audio are concatenated into {new_len} audio samples for speaker {speaker}")
+            
     
-    speaker2input = _prep_input(speaker2audio)
+    # speaker2input = _prep_input(speaker2audio)
 
     
-    return speaker2input, speaker2info
+    return speaker2audio, speaker2info
 
 if __name__ == "__main__":
     print("SEQUENCE_LENGTH_LIMIT:",AudioConfig.SEQUENCE_LENGTH_LIMIT)
