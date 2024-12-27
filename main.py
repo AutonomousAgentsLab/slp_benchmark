@@ -30,7 +30,7 @@ def main():
     #  - prompt is the text prompt for the model
     
     dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
-    dataset = dataset.select(range(4))
+    # dataset = dataset.select(range(4))
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     toc = time.time()
@@ -71,7 +71,7 @@ def main():
         output_dict[speaker] = output_dict[speaker].cast_column("audio", Audio(sampling_rate=constants.AudioConfig.SAMPLING_RATE))
         
     output_dict = DatasetDict(output_dict)
-        output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.1")
+    output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.1")
     
     end_time = time.time()
     logger.info(f"Time taken: {end_time-start_time}")
