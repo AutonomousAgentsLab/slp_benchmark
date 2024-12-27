@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 
-def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, Dataset):
+def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, dict):
     """
         Group data by speaker
     
@@ -56,7 +56,7 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, Dataset):
         speaker2audio[speaker] = Dataset.from_dict(speaker2audio[speaker])
     
     speaker2audio = DatasetDict(speaker2audio)
-    speaker2info = Dataset.from_dict(speaker2info)
+    # speaker2info = Dataset.from_dict(speaker2info)
     
     return speaker2audio,speaker2info
 
