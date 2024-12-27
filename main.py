@@ -30,7 +30,7 @@ def main():
     #  - prompt is the text prompt for the model
     
     dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
-    # dataset = dataset.select(range(8))
+    dataset = dataset.select(range(4))
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     toc = time.time()
@@ -53,13 +53,12 @@ def main():
         
         for audio in audio_list:
             # audio_prompt = audio[]
-            prompt = f"You are a highly experienced Speech-Language Pathologist (SLP). This kid is {age} years old. Provide a clear diagnosis based on your professional expertise. Focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with one of the following definitive outcomes: 'Healthy' (indicating typical speech-language development) or 'Unhealthy' (indicating potential concerns). Please provide a brief explanation for your conclusion."
-            # print("audio:",audio)
-            # break
+            prompt = f"You are a highly experienced Speech-Language Pathologist (SLP). This kid is {age} years old. Provide a clear diagnosis based on your professional expertise. Focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with one of most likely result: 'Healthy' (indicating typical speech-language development) or 'Unhealthy' (indicating potential concerns). And provide a brief explanation for your conclusion. Please give the response in format of 'Healthy' or 'Unhealthy' following the explanation."
+            
             model_input = input_utils.ultravox_input_template(audio, prompt)
             outputs = llm.generate(model_input, sampling_params)
             generated_text = "".join([o.outputs[0].text for o in outputs])
-            
+            print(generated_text)
             audio_array = np.concatenate([a[0] for a in audio]) # each item in audio is a tuple (audio_array, sampling_rate)
             output_dict[speaker]["prompt"].append(prompt)
             output_dict[speaker]["audio"].append({
@@ -72,7 +71,7 @@ def main():
         output_dict[speaker] = output_dict[speaker].cast_column("audio", Audio(sampling_rate=constants.AudioConfig.SAMPLING_RATE))
         
     output_dict = DatasetDict(output_dict)
-    output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.0")
+        output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.1")
     
     end_time = time.time()
     logger.info(f"Time taken: {end_time-start_time}")

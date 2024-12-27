@@ -12,7 +12,7 @@ def _get_ultravox_prompt(audio_count: int, question: str):
         Returns:
             prompt: ultravox prompt
     """
-    model_name = "fixie-ai/ultravox-v0_4"
+    model_name = "fixie-ai/ultravox-v0_3"
     
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     messages = [{
@@ -27,7 +27,7 @@ def _get_ultravox_prompt(audio_count: int, question: str):
     
     return prompt
 
-def ultravox_input_template(audio, question: str):
+def ultravox_input_template(audio:list, question: str)->dict:
     """
         Create ultravox input template
         
@@ -49,7 +49,7 @@ def ultravox_input_template(audio, question: str):
     
     ultravox_input = {
         "prompt": prompt,
-        "mm_data": mm_data
+        "multi_modal_data": mm_data
     }
     
     return ultravox_input
