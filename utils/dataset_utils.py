@@ -1,6 +1,6 @@
 from datasets import Dataset, DatasetDict, Audio
 from utils.constants import AudioConfig
-from utils.audio_utils import ultravox_audio_input_template, concat_audio_by_time_limit
+from utils.audio_utils import concat_audio_by_time_limit
 import numpy as np
 
 import logging
@@ -46,7 +46,7 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, dict):
             }
         
         speaker2audio[speaker]["audio"].append(sample["audio"])
-        speaker2audio[speaker]["prompt"].append(sample["prompt"])
+        speaker2audio[speaker]["trans"].append(sample["prompt"])
         
         return sample
         
@@ -60,32 +60,6 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, dict):
     
     return speaker2audio,speaker2info
 
-
-def _prep_input(speaker2audio):
-    """
-        Construct audio input for model which is a tuple (audio_array, sampling_rate)
-        
-        Args:
-            speaker2audio: A dictionary containing speaker id as key and each value is a dataset containing audio samples and corresponding prompts
-            
-        Returns:
-            speaker2input: A dictionary containing speaker id as key and each value is a list of audio samples in the format of ultravox input
-        
-        NOTE: Prompt is dumped for now
-    """
-    
-    speaker2input = {}
-    
-    for speaker,data in speaker2audio.items():
-        speaker2input[speaker] = []
-        
-        for audio in data["audio"]:
-            audio_array = audio["array"]
-            audio_input_sample =  ultravox_audio_input_template(audio_array, AudioConfig.SAMPLING_RATE)
-            speaker2input[speaker].append(audio_input_sample)
-            
-    
-    return speaker2input
 
 def prep_dataset(dataset):
     """

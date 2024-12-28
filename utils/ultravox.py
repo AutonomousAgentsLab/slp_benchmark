@@ -103,23 +103,31 @@ def apply_input_template(audio:list, question: str,)->dict:
 def get_audio_input_sample(audio):
     return audio["array"], audio["sampling_rate"]
 
-def prepare_audio(speaker2audio):
+def transform_audio(speaker2audio):
     
     speaker2audio_inputs = {}
     for speaker,data in speaker2audio.items():
-        # first convert each audio into input format
+        # first convert each audio into input format 
         audio_list = []
-        for audio, trans in data["audio"],data["trans"]:
+        trans_list = []
+        for audio, trans in zip(data["audio"],data["trans"]):
             audio_sample = get_audio_input_sample(audio)
             
-            audio_list.append({
-                "audio": audio_sample,
-                "trans": trans
-            })
+            audio_list.append(audio_sample)
+            trans_list.append(trans)
         
         # construct input list based on num_audio
         
-        speaker2audio_inputs[speaker] = [audio_list[i:i+AUDIO_COUNT] for i in range(0, len(audio_list), AUDIO_COUNT)]    
+        # speaker2audio_inputs[speaker] = [audio_list[i:i+AUDIO_COUNT] for i in range(0, len(audio_list), AUDIO_COUNT)]
+        audio_input_list = [audio_list[i:i+AUDIO_COUNT] for i in range(0, len(audio_list), AUDIO_COUNT)]
+        audio_trans_list = ["".join(trans_list[i:i+AUDIO_COUNT]) for i in range(0, len(trans_list), AUDIO_COUNT)]
+        
+        # print(audio_input_list)
+        # print(audio_trans_list)
+        speaker2audio_inputs[speaker] = {
+            "audio":audio_input_list,
+            "trans":audio_trans_list
+        }    
     
     
     return speaker2audio_inputs

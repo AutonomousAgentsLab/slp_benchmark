@@ -8,22 +8,7 @@ from datasets import Dataset, Audio
 
 SAMPLING_RATE = AudioConfig.SAMPLING_RATE
 
-
-def ultravox_audio_input_template(audio_array, sr=SAMPLING_RATE):
-    """
-        Construct audio input
-        
-        Args:
-            audio_array: audio array
-            sr: sampling rate
-            
-        Returns:
-            audio: a dictionary containing audio array and sampling rate
-    """
     
-    return (audio_array, sr)
-    
-
 def concat_audio_by_time_limit(audio_dataset: Dataset):
     """
         Concatenate audio samples from the same speaker up to a certain length limit.
