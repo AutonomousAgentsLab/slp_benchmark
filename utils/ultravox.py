@@ -11,11 +11,11 @@ from transformers import AutoTokenizer
 import torch
 from vllm import LLM, SamplingParams
 from utils.constants import UltraVoxConfig
-
+from utils.constants import UltraVoxConfig
 from transformers import AutoTokenizer
 
-MODEL_NAME = "fixie-ai/ultravox-v0_4"
-AUDIO_COUNT = 1
+MODEL_NAME = UltraVoxConfig.MODEL_NAME
+AUDIO_COUNT = UltraVoxConfig.AUDIO_COUNT
 
 def model_init(audio_count:int = AUDIO_COUNT):
     """

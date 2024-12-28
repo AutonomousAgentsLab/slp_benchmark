@@ -1,3 +1,9 @@
+'''
+    This utils is used for collecting audio processing related functions
+    
+    Currently, it contains the following functions:
+        - concat_audio_by_time_limit: Concatenate audio samples from the same speaker up to a certain length limit.
+'''
 import logging
 from utils.constants import AudioConfig
 # Create a logger for this module
