@@ -10,9 +10,12 @@ logger = logging.getLogger(__name__)
 from transformers import AutoTokenizer
 import torch
 from vllm import LLM, SamplingParams
-from utils.constants import UltraVoxConfig
-from utils.constants import UltraVoxConfig
+from utils.constants import UltraVoxConfig, AudioConfig
+
 from transformers import AutoTokenizer
+import numpy as np
+
+from datasets import Dataset, DatasetDict, Audio
 
 MODEL_NAME = UltraVoxConfig.MODEL_NAME
 AUDIO_COUNT = UltraVoxConfig.AUDIO_COUNT
@@ -104,7 +107,15 @@ def get_audio_input_sample(audio):
     return audio["array"], audio["sampling_rate"]
 
 def transform_audio(speaker2audio):
-    
+    '''
+        Convert audio data into input format for ultravox model
+        
+        Args:
+            speaker2audio: dictionary with speaker as key and audio data as value
+            
+        Returns:
+            speaker2audio_inputs: dictionary with speaker as key and audio input data as value
+    '''
     speaker2audio_inputs = {}
     for speaker,data in speaker2audio.items():
         # first convert each audio into input format 
@@ -131,3 +142,30 @@ def transform_audio(speaker2audio):
     
     
     return speaker2audio_inputs
+
+def inverse_transform_audio(speaker2audio_inputs):
+    
+    output_dict = {}
+    for speaker in speaker2audio_inputs.keys():
+        speaker2audio = speaker2audio_inputs[speaker]
+        
+        output_dict[speaker] = {
+            "audio": [],
+            "prompt": speaker2audio_inputs[speaker]["prompt"],
+            "generated_text": speaker2audio_inputs[speaker]["generated_text"]
+        }
+        
+        for audio_list in speaker2audio["audio"]:
+            audio_array = np.concatenate([a[0] for a in audio_list])
+            output_dict[speaker]["audio"].append({
+                "array": audio_array,
+                "sampling_rate": AudioConfig.SAMPLING_RATE
+            })
+            
+        
+        output_dict[speaker] = Dataset.from_dict(output_dict[speaker])
+        output_dict[speaker] = output_dict[speaker].cast_column("audio", Audio(sampling_rate=AudioConfig.SAMPLING_RATE))
+        
+    output_dict = DatasetDict(output_dict)
+    
+    return output_dict

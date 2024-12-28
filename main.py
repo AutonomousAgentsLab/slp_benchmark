@@ -13,10 +13,11 @@ disable_caching()
 from utils import constants
 from datasets import Dataset, DatasetDict, Audio
 
-from utils import model_utils, input_utils, audio_utils, logger, dataset_utils
+from utils import model_utils, audio_utils, logger, dataset_utils
 from utils import ultravox
 import time
-logger = logger.setup_logger(log_file="logs/project.log")
+# logger = logger.setup_logger(log_file="logs/project.log")
+logger = logger.setup_logger(log_file="logs/test.log")
 
 def main():
     start_time = time.time()
@@ -31,7 +32,7 @@ def main():
     #  - prompt is the text prompt for the model
     
     dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
-    # dataset = dataset.select(range(4))
+    dataset = dataset.select(range(4))
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     
@@ -39,15 +40,11 @@ def main():
     toc = time.time()
     logger.info(f"Time taken to prepare dataset: {toc-tic}")
     
-    output_dict = {}
+    # output_dict = {}
     for speaker in speaker2inputs.keys():
-        
-        if speaker not in output_dict:
-            output_dict[speaker] = {
-                "prompt": [],
-                "audio": [],
-                "generated_text": []
-            }
+        speaker2inputs[speaker]["generated_text"] = []
+        speaker2inputs[speaker]["prompt"] = []
+
         
         # More attributes can be added later
         age = speaker2info[speaker]["age"]
@@ -60,26 +57,13 @@ def main():
             
             
             generated_text = "".join([o.outputs[0].text for o in outputs])
-            print(generated_text)
-            # break
-            audio_array = np.concatenate([a[0] for a in audios]) # each item in audio is a tuple (audio_array, sampling_rate)
-            output_dict[speaker]["prompt"].append(prompt)
-            output_dict[speaker]["audio"].append({
-                "array": audio_array,
-                "sampling_rate": constants.AudioConfig.SAMPLING_RATE
-            })
-            output_dict[speaker]["generated_text"].append(generated_text)
-            
-        output_dict[speaker] = Dataset.from_dict(output_dict[speaker])
-        output_dict[speaker] = output_dict[speaker].cast_column("audio", Audio(sampling_rate=constants.AudioConfig.SAMPLING_RATE))
-            
-            
-            
+            speaker2inputs[speaker]["prompt"].append(prompt)
+            speaker2inputs[speaker]["generated_text"].append(generated_text)
+           
         
-        
-    output_dict = DatasetDict(output_dict)
-    output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
-    
+    output_dict = ultravox.inverse_transform_audio(speaker2inputs)
+    # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
+    # print(output_dict)
     end_time = time.time()
     logger.info(f"Time taken for model inference: {end_time-start_time}s")
 
