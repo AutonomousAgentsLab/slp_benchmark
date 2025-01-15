@@ -50,19 +50,37 @@ def main():
         age = speaker2info[speaker]["age"]
         
         for audios, trans in zip(speaker2inputs[speaker]["audio"], speaker2inputs[speaker]["trans"]):
-            prompt = f"You are a highly experienced Speech-Language Pathologist (SLP). This kid is {age} years old. The prompt text with utterance recording date/time is {trans}. Provide a clear diagnosis based on your professional expertise. Focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with the most likely result: 'Healthy' (indicating typical speech-language development) or 'Unhealthy' (indicating potential concerns). And provide a brief explanation for your conclusion."
-            model_input = ultravox.apply_input_template(audios,prompt)
+            # prompt = f"You are a highly experienced Speech-Language Pathologist (SLP). This kid is {age} years old. The prompt text with utterance recording date/time is {trans}. Provide a clear diagnosis based on your professional expertise. Focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with the most likely result: 'Healthy' (indicating typical speech-language development) or 'Unhealthy' (indicating potential concerns). And provide a brief explanation for your conclusion."
+            # prompt = f"You are a highly experienced Speech-Language Pathologist (SLP). This kid is {age} years old. The prompt text with utterance recording date/time is {trans}. Based on your professional expertise, focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with only 'Healthy' or 'Unhealthy' (indicating potential concerns). Do not provide any explanation for your conclusion." # v2.1
             
+            # prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
+            # 1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
+            # 2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
+            # 3. Provide your response without any additional explanation, commentary, or unnecessary text.
+            # Note:
+            # The child's age is {age}. 
+            # The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.2
+            prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
+            1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
+            2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
+            3. Provide your response without any additional explanation, commentary, or unnecessary text.
+            Note:
+            The child's age is {age}. 
+            """ # v1.2
+            # prompt = "what is in the audio?"
+            model_input = ultravox.apply_input_template(audios,prompt)
+            print(model_input)
             outputs = llm.generate(model_input, sampling_params)
             
             
             generated_text = "".join([o.outputs[0].text for o in outputs])
+            print(generated_text)
             speaker2inputs[speaker]["prompt"].append(prompt)
             speaker2inputs[speaker]["generated_text"].append(generated_text)
            
         
     output_dict = ultravox.inverse_transform_audio(speaker2inputs)
-    # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
+    # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.2")
     # print(output_dict)
     end_time = time.time()
     logger.info(f"Time taken for model inference: {end_time-start_time}s")
