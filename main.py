@@ -16,10 +16,26 @@ from datasets import Dataset, DatasetDict, Audio
 from utils import model_utils, audio_utils, logger, dataset_utils
 from utils import ultravox
 import time
+
+import argparse
 # logger = logger.setup_logger(log_file="logs/project.log")
 logger = logger.setup_logger(log_file="logs/test.log")
 
+def arg_parser():
+    
+    parser = argparse.ArgumentParser(description="Run the SpeechEval")
+    parser.add_argument("--dataset_name", type=str, default="MagicLuke/UltraSuite-Cleft-Audio", help="Name of the dataset to be used")
+    parser.add_argument("--split", type=str, default="train", help="Split of the dataset to be used")
+    
+    args = parser.parse_args()
+    
+    return args
+    
+    
+
 def main():
+    args = arg_parser()
+    
     start_time = time.time()
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
@@ -31,8 +47,15 @@ def main():
     #  - audio is a list of tuples (audio_array, sampling_rate)
     #  - prompt is the text prompt for the model
     
-    dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UPX-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UXTD-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UX2020-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UXSSD-Audio",split="train")
+    
+    dataset = load_dataset(args.dataset_name,split=args.split)
     dataset = dataset.select(range(4))
+    print(dataset)
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     
@@ -57,6 +80,7 @@ def main():
             
             
             generated_text = "".join([o.outputs[0].text for o in outputs])
+            print()
             speaker2inputs[speaker]["prompt"].append(prompt)
             speaker2inputs[speaker]["generated_text"].append(generated_text)
            
