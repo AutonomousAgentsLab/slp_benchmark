@@ -1,71 +1,80 @@
+'''
+    This utils is used for collecting audio processing related functions
+    
+    Currently, it contains the following functions:
+        - concat_audio_by_time_limit: Concatenate audio samples from the same speaker up to a certain length limit.
+'''
 import logging
 from utils.constants import AudioConfig
 # Create a logger for this module
 logger = logging.getLogger(__name__)
-
+import numpy as np
 import librosa
+from datasets import Dataset, Audio
 
 SAMPLING_RATE = AudioConfig.SAMPLING_RATE
 
-def _resample(audio_arrary, orig_sr, target_sr=SAMPLING_RATE):
+    
+def concat_audio_by_time_limit(audio_dataset: Dataset):
     """
-        Resample audio
-        
+        Concatenate audio samples from the same speaker up to a certain length limit.
+
         Args:
-            audio: dataset Audio object, which contains keys "array" and "sampling_rate" at least
-            
+            audio_dataset: A dataset containing key (audio, trans)
+
         Returns:
-            audio: same dataset Audio object with resampled audio array
+            concat_audio_dataset: A dataset containing concatenated audio samples
     """
     
-    audio_arrary = librosa.resample(audio_arrary, orig_sr=orig_sr, target_sr=target_sr)
+    # raise NotImplementedError("concat_audio_by_speaker function is not implemented yet")
     
-    return audio_arrary
-
-def extract_and_resample_audio(sample):
-    audio_array = sample["array"]
-    sampling_rate = sample["sampling_rate"]
+    concat_audio_dataset = {
+        "audio": [],
+        "trans": []
+    }
+    current_audio = []
+    current_length = 0
+    current_trans = ""
     
-    audio_array = librosa.resample(audio_array, orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
-
-    return audio_array 
-    
-def extract_and_resample_audio_map(sample):
-    
-    sampling_rate = sample["audio"]["sampling_rate"]
-    
-    sample["audio"]["array"]= librosa.resample(sample["audio"]["array"], orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
-    sample["audio"]["sampling_rate"] = SAMPLING_RATE
-    
-    return sample
-    
-def construct_audio(sample):
-    """
-        Construct audio input
+    for audio, trans in zip(audio_dataset["audio"], audio_dataset["trans"]):
+        audio_array = audio["array"]
+        length = len(audio_array)
+        if length > AudioConfig.SEQUENCE_LENGTH_LIMIT:
+            logger.warning(f'long audio clip detected with file name {audio["path"]}. Skipping...')
+            continue
+        if current_length + length > AudioConfig.SEQUENCE_LENGTH_LIMIT:
+            concat_audio = np.concatenate(current_audio)
+            audio_obj = {
+                "array": concat_audio,
+                "sampling_rate": AudioConfig.SAMPLING_RATE
+            }
+            
+            
+            concat_audio_dataset["audio"].append(audio_obj)
+            concat_audio_dataset["trans"].append(current_trans)
         
-        Args:
-            sample: one sample from the datasets dataset item
+            current_audio = []
+            current_length = 0
+            current_trans = ""
             
-        Returns:
-            audio (audio_array, sampling_rate): a tuple of audio array and sampling rate
-    """
+        current_audio.append(audio_array)
+        current_length += length
+        current_trans += "," + trans
+        
+    if current_audio: # Add any remaining audio
+        concat_audio = np.concatenate(current_audio)
+        audio_obj = {
+            "array": concat_audio,
+            "sampling_rate": AudioConfig.SAMPLING_RATE
+        }
+        
+        concat_audio_dataset["audio"].append(audio_obj)
+        concat_audio_dataset["trans"].append(current_trans)
+        
     
-    audio_array = sample["audio"]["array"]
-    sampling_rate = sample["audio"]["sampling_rate"]
+    concat_audio_dataset = Dataset.from_dict(concat_audio_dataset)
+    concat_audio_dataset = concat_audio_dataset.cast_column("audio", Audio())
     
-    audio_array = librosa.resample(audio_array, orig_sr=sampling_rate, target_sr=SAMPLING_RATE)    
-
-    return (audio_array, SAMPLING_RATE)
-
-
-def audio_concate(dataset):
-    """
-
-    """
+    return concat_audio_dataset
+            
     
-    AUDIO_LENGTH_LIMIT = 16000*30
-    
-    
-    
-    
-    return new_dataset
