@@ -13,13 +13,31 @@ disable_caching()
 from utils import constants
 from datasets import Dataset, DatasetDict, Audio
 
-from utils import model_utils, audio_utils, logger, dataset_utils
+
+from utils import model_utils, audio_utils, log_config, dataset_utils
 from utils import ultravox
 import time
+
+import argparse
 # logger = logger.setup_logger(log_file="logs/project.log")
-logger = logger.setup_logger(log_file="logs/test.log")
+
+def arg_parser():
+    
+    parser = argparse.ArgumentParser(description="Run the SpeechEval")
+    parser.add_argument("--dataset_name", type=str, default="MagicLuke/UltraSuite-Cleft-Audio", help="Name of the dataset to be used")
+    parser.add_argument("--split", type=str, default="train", help="Split of the dataset to be used")
+    parser.add_argument("--prompt_version", type=str, default="v2.2", help="Version of the output")
+    parser.add_argument("--log_file", type=str, default="logs/test.log", help="Log file")
+    args = parser.parse_args()
+    
+    return args
+    
+    
 
 def main():
+    args = arg_parser()
+    logger = log_config.setup_logger(log_file=args.log_file)
+    logger.info("Starting the program")
     start_time = time.time()
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
@@ -31,8 +49,18 @@ def main():
     #  - audio is a list of tuples (audio_array, sampling_rate)
     #  - prompt is the text prompt for the model
     
-    dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
+
+
+    # dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UPX-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UXTD-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UX2020-Audio",split="train")
+    # dataset = load_dataset("MagicLuke/UltraSuite-UXSSD-Audio",split="train")
+    
+    dataset = load_dataset(args.dataset_name,split=args.split)
     dataset = dataset.select(range(4))
+    # print(dataset)
+
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     
@@ -60,16 +88,27 @@ def main():
             # Note:
             # The child's age is {age}. 
             # The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.2
+
+
+            
             prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
             1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
             2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
-            3. Provide your response without any additional explanation, commentary, or unnecessary text.
+            3. Provide your response without any additional explanation, commentary, or unnecessary text. Only 'Healthy' or 'Unhealthy'.
             Note:
             The child's age is {age}. 
-            """ # v1.2
+            The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.3
+            # prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
+            # 1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
+            # 2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
+            # 3. Provide your response without any additional explanation, commentary, or unnecessary text.
+            # Note:
+            # The child's age is {age}. 
+            # """ # v1.2
             # prompt = "what is in the audio?"
             model_input = ultravox.apply_input_template(audios,prompt)
-            print(model_input)
+            # print(model_input)
+
             outputs = llm.generate(model_input, sampling_params)
             
             
@@ -80,14 +119,16 @@ def main():
            
         
     output_dict = ultravox.inverse_transform_audio(speaker2inputs)
-    # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v1.2")
+
+    # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
+    # output_dict.push_to_hub(args.dataset_name,config_name=args.prompt_version)
+
     # print(output_dict)
     end_time = time.time()
     logger.info(f"Time taken for model inference: {end_time-start_time}s")
 
 
 if __name__ == "__main__":
-    logger.info("Starting the program")
     main()
 
     
