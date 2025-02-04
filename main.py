@@ -8,6 +8,18 @@ from datasets import disable_caching
 disable_caching()
 
 
+from utils import constants
+from datasets import Dataset, DatasetDict, Audio
+
+
+from utils import model_utils, audio_utils, log_config, dataset_utils
+from utils import ultravox
+import time
+
+import argparse
+# logger = logger.setup_logger(log_file="logs/project.log")
+
+
 def arg_parser():
     parser = argparse.ArgumentParser(description="Run the SpeechEval")
     parser.add_argument("--dataset_name", type=str, default="MagicLuke/UltraSuite-Cleft-Audio", help="Name of the dataset to be used")
@@ -24,6 +36,7 @@ def main():
     args = arg_parser()
     logger = log_config.setup_logger(log_file=args.log_file)
     logger.info("Starting the program")
+
     start_time = time.time()
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
@@ -36,7 +49,7 @@ def main():
     # for each input: 
     #  - audio is a list of tuples (audio_array, sampling_rate)
     #  - prompt is the text prompt for the model
-    
+
     # dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
     # dataset = load_dataset("MagicLuke/UltraSuite-UPX-Audio",split="train")
     # dataset = load_dataset("MagicLuke/UltraSuite-UXTD-Audio",split="train")
@@ -46,6 +59,7 @@ def main():
     dataset = load_dataset(args.dataset_name,split=args.split)
     dataset = dataset.select(range(4))
     # print(dataset)
+
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     
@@ -53,6 +67,7 @@ def main():
     toc = time.time()
     logger.info(f"Time taken to prepare dataset: {toc-tic}")
     
+
     # output_dict = {}
     for speaker in speaker2inputs.keys():
         speaker2inputs[speaker]["generated_text"] = []
@@ -73,6 +88,8 @@ def main():
             # Note:
             # The child's age is {age}. 
             # The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.2
+
+
             
             prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
             1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
@@ -92,6 +109,7 @@ def main():
             # model_input = ultravox.apply_input_template(audios,prompt)
             model_input = qwen.apply_input_template(audios,prompt)
             # print(model_input)
+
             outputs = llm.generate(model_input, sampling_params)
             
             
@@ -102,9 +120,12 @@ def main():
            
         
     output_dict = ultravox.inverse_transform_audio(speaker2inputs)
+
     # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
     # output_dict.push_to_hub(args.dataset_name,config_name=args.prompt_version)
+
     # print(output_dict)
+
     end_time = time.time()
     logger.info(f"Time taken for model inference: {end_time-start_time}s")
 
