@@ -1,14 +1,12 @@
-from vllm import LLM, SamplingParams
-from huggingface_hub import snapshot_download
-import torch
-from datasets import load_dataset
-from transformers import AutoTokenizer, GenerationConfig
-import numpy as np
-# import numpy as np
-import librosa
+import time
+import argparse
+
+from utils import log_config, dataset_utils, ultravox, qwen
+
 from datasets import load_dataset
 from datasets import disable_caching
 disable_caching()
+
 
 from utils import constants
 from datasets import Dataset, DatasetDict, Audio
@@ -21,8 +19,8 @@ import time
 import argparse
 # logger = logger.setup_logger(log_file="logs/project.log")
 
+
 def arg_parser():
-    
     parser = argparse.ArgumentParser(description="Run the SpeechEval")
     parser.add_argument("--dataset_name", type=str, default="MagicLuke/UltraSuite-Cleft-Audio", help="Name of the dataset to be used")
     parser.add_argument("--split", type=str, default="train", help="Split of the dataset to be used")
@@ -43,7 +41,9 @@ def main():
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
 
-    llm,sampling_params = model_utils.init_ultravox(num_audio)
+    
+    llm,sampling_params = ultravox.model_init(num_audio)
+    llm,sampling_params = qwen.model_init(num_audio)
     
     # 2. prepare input
     # for each input: 
@@ -106,7 +106,8 @@ def main():
             # The child's age is {age}. 
             # """ # v1.2
             # prompt = "what is in the audio?"
-            model_input = ultravox.apply_input_template(audios,prompt)
+            # model_input = ultravox.apply_input_template(audios,prompt)
+            model_input = qwen.apply_input_template(audios,prompt)
             # print(model_input)
 
             outputs = llm.generate(model_input, sampling_params)
