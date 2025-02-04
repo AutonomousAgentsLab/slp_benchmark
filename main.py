@@ -37,6 +37,7 @@ def main():
     args = arg_parser()
     logger = log_config.setup_logger(log_file=args.log_file)
     logger.info("Starting the program")
+
     start_time = time.time()
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
@@ -47,7 +48,7 @@ def main():
     # for each input: 
     #  - audio is a list of tuples (audio_array, sampling_rate)
     #  - prompt is the text prompt for the model
-    
+
     # dataset = load_dataset("MagicLuke/UltraSuite-Cleft-Audio",split="train")
     # dataset = load_dataset("MagicLuke/UltraSuite-UPX-Audio",split="train")
     # dataset = load_dataset("MagicLuke/UltraSuite-UXTD-Audio",split="train")
@@ -57,6 +58,7 @@ def main():
     dataset = load_dataset(args.dataset_name,split=args.split)
     dataset = dataset.select(range(4))
     # print(dataset)
+
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
     
@@ -64,6 +66,7 @@ def main():
     toc = time.time()
     logger.info(f"Time taken to prepare dataset: {toc-tic}")
     
+
     # output_dict = {}
     for speaker in speaker2inputs.keys():
         speaker2inputs[speaker]["generated_text"] = []
@@ -115,6 +118,7 @@ def main():
     # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
     # output_dict.push_to_hub(args.dataset_name,config_name=args.prompt_version)
     # print(output_dict)
+
     end_time = time.time()
     logger.info(f"Time taken for model inference: {end_time-start_time}s")
 
