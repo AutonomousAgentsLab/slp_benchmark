@@ -1,6 +1,6 @@
 from datasets import Dataset, DatasetDict, Audio
 from utils.constants import AudioConfig
-from utils.audio_utils import ultravox_audio_input_template, concat_audio_by_time_limit
+from utils.audio_utils import concat_audio_by_time_limit
 import numpy as np
 
 import logging
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 
-def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, Dataset):
+def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, dict):
     """
         Group data by speaker
     
@@ -25,7 +25,7 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, Dataset):
             Example:
                 speaker2audio: DatasetDict({
                     36M: Dataset({
-                        features: ['audio', 'prompt'],
+                        features: ['audio', 'trans'],
                         num_rows: 8
                     })
                 })
@@ -39,14 +39,14 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, Dataset):
         # audio_array = extract_and_resample_audio(sample)
         speaker = sample["speaker"]
         if speaker not in speaker2audio:
-            speaker2audio[speaker] = {"audio": [], "prompt": []}
+            speaker2audio[speaker] = {"audio": [], "trans": []}
             speaker2info[speaker] = {
                 "age": sample["age"]
                 # More info can be added later
             }
         
         speaker2audio[speaker]["audio"].append(sample["audio"])
-        speaker2audio[speaker]["prompt"].append(sample["prompt"])
+        speaker2audio[speaker]["trans"].append(sample["prompt"])
         
         return sample
         
@@ -56,36 +56,10 @@ def _group_data_by_speaker(dataset:Dataset)->(DatasetDict, Dataset):
         speaker2audio[speaker] = Dataset.from_dict(speaker2audio[speaker])
     
     speaker2audio = DatasetDict(speaker2audio)
-    speaker2info = Dataset.from_dict(speaker2info)
+    # speaker2info = Dataset.from_dict(speaker2info)
     
     return speaker2audio,speaker2info
 
-
-def _prep_input(speaker2audio):
-    """
-        Construct audio input for model which is a tuple (audio_array, sampling_rate)
-        
-        Args:
-            speaker2audio: A dictionary containing speaker id as key and each value is a dataset containing audio samples and corresponding prompts
-            
-        Returns:
-            speaker2input: A dictionary containing speaker id as key and each value is a list of audio samples in the format of ultravox input
-        
-        NOTE: Prompt is dumped for now
-    """
-    
-    speaker2input = {}
-    
-    for speaker,data in speaker2audio.items():
-        speaker2input[speaker] = []
-        
-        for audio in data["audio"]:
-            audio_array = audio["array"]
-            audio_input_sample =  ultravox_audio_input_template(audio_array, AudioConfig.SAMPLING_RATE)
-            speaker2input[speaker].append(audio_input_sample)
-            
-    
-    return speaker2input
 
 def prep_dataset(dataset):
     """
@@ -100,7 +74,7 @@ def prep_dataset(dataset):
     """
     
     is_concat_audio = True # @TODO: implement this
-    is_same_sr = False # @TODO: implement this
+    is_same_sr = False # @TODO: implement this (looks like ultavox can deal with different sampling rates)
     
     speaker2audio,speaker2info = _group_data_by_speaker(dataset)
 
@@ -116,14 +90,18 @@ def prep_dataset(dataset):
         
     if is_concat_audio:
         for speaker in speaker2audio.keys():
-            print("num of audio samples before:",len(speaker2audio[speaker]))
+            old_len = len(speaker2audio[speaker])
             speaker2audio[speaker] = concat_audio_by_time_limit(speaker2audio[speaker])
-            print("num of audio samples after:",len(speaker2audio[speaker]))
+            new_len = len(speaker2audio[speaker])
+            
+            logger.info(f"{old_len} audio are concatenated into {new_len} audio samples for speaker {speaker}")
+            
     
-    speaker2input = _prep_input(speaker2audio)
+    # speaker2input = _prep_input(speaker2audio)
 
     
-    return speaker2input, speaker2info
+    return speaker2audio, speaker2info
+
 
 if __name__ == "__main__":
     print("SEQUENCE_LENGTH_LIMIT:",AudioConfig.SEQUENCE_LENGTH_LIMIT)

@@ -33,5 +33,3 @@ def init_ultravox(audio_count: int):
                                 stop_token_ids=UltraVoxConfig.STOP_TOKEN)
         
     return llm, sampling_params
-
-# def (dataset, prompt)
