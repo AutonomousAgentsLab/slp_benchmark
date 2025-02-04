@@ -1,4 +1,4 @@
-name: test
+name: SpeechEval
 channels:
   - conda-forge
   - https://software.repos.intel.com/python/conda/
@@ -287,7 +287,7 @@ dependencies:
       - uvicorn==0.32.1
       - uvloop==0.21.0
       - virtualenv==20.29.1
-      - vllm==0.6.6.dev70+g9832e557.precompiled
+      - vllm==0.6.6
       - wandb==0.18.7
       - watchfiles==1.0.0
       - websockets==14.1
@@ -297,4 +297,4 @@ dependencies:
       - xgrammar==0.1.10
       - xxhash==3.5.0
       - yarl==1.18.0
-prefix: /ws/ifp-53_2/hasegawa/haolong2/miniconda3/envs/test
+
