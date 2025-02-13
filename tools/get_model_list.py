@@ -125,7 +125,7 @@ def get_huggingface_model_list(label):
 
 
 def main():
-    labels = ["audio-text-to-text"]
+    labels = ["audio-text-to-text", "any-to-any"]
     NUM_GPUS = torch.cuda.device_count()
     # We will store all results here
     results = []
