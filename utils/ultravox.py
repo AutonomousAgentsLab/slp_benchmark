@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 from transformers import AutoTokenizer
 import torch
 from vllm import LLM, SamplingParams
+
 from utils.constants import UltraVoxConfig, AudioConfig
 from vllm.sampling_params import GuidedDecodingParams
 
@@ -17,6 +18,7 @@ from transformers import AutoTokenizer
 import numpy as np
 
 from datasets import Dataset, DatasetDict, Audio
+
 
 MODEL_NAME = UltraVoxConfig.MODEL_NAME
 AUDIO_COUNT = UltraVoxConfig.AUDIO_COUNT
@@ -116,6 +118,7 @@ def get_audio_input_sample(audio):
     return audio["array"], audio["sampling_rate"]
 
 def transform_audio(speaker2audio):
+
     '''
         Convert audio data into input format for ultravox model
         
@@ -125,6 +128,7 @@ def transform_audio(speaker2audio):
         Returns:
             speaker2audio_inputs: dictionary with speaker as key and audio input data as value
     '''
+
     speaker2audio_inputs = {}
     for speaker,data in speaker2audio.items():
         # first convert each audio into input format 
@@ -152,6 +156,7 @@ def transform_audio(speaker2audio):
     
     return speaker2audio_inputs
 
+
 def inverse_transform_audio(speaker2audio_inputs):
     
     output_dict = {}
@@ -178,3 +183,4 @@ def inverse_transform_audio(speaker2audio_inputs):
     output_dict = DatasetDict(output_dict)
     
     return output_dict
+
