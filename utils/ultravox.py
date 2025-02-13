@@ -11,6 +11,7 @@ from transformers import AutoTokenizer
 import torch
 from vllm import LLM, SamplingParams
 from utils.constants import UltraVoxConfig, AudioConfig
+from vllm.sampling_params import GuidedDecodingParams
 
 from transformers import AutoTokenizer
 import numpy as np
@@ -35,13 +36,21 @@ def model_init(audio_count:int = AUDIO_COUNT):
 
     llm = LLM(model=MODEL_NAME, 
               limit_mm_per_prompt={"audio": audio_count},
-              tensor_parallel_size=torch.cuda.device_count()
+              enforce_eager=True,
+              enable_chunked_prefill=False,
+              tensor_parallel_size=torch.cuda.device_count(),
+              trust_remote_code=True
               )
     
     
+    guided_decoding_params = GuidedDecodingParams(choice=["0:Typical", "1:Atypical"])
+
     sampling_params = SamplingParams(temperature=UltraVoxConfig.TEMPERATURE,
                                 max_tokens=UltraVoxConfig.MAX_TOKENS,
-                                stop_token_ids=UltraVoxConfig.STOP_TOKEN)
+                                stop_token_ids=UltraVoxConfig.STOP_TOKEN,
+                                guided_decoding=guided_decoding_params
+                            )
+        
         
     return llm, sampling_params
 
@@ -66,7 +75,7 @@ def apply_prompt_template(question: str, audio_count: int = AUDIO_COUNT):
         'role':
         'user',
         'content':
-        "<|reserved_special_token_0|>\n" * audio_count + question
+        "<|audio|>\n" * audio_count + question
     }]
     prompt = tokenizer.apply_chat_template(messages,
                                            tokenize=False,

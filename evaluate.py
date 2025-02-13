@@ -6,9 +6,10 @@ dataset_list = [
     "MagicLuke/UltraSuite-UXTD-Audio",
     "MagicLuke/UltraSuite-UPX-Audio",
     "MagicLuke/UltraSuite-UX2020-Audio",
-    "MagicLuke/UltraSuite-UXSSD-Audio"
+    "MagicLuke/UltraSuite-UXSSD-Audio",
+    "MagicLuke/UltraSuite-Cleft-Audio"
 ]
-prompt_version = "v2.3"
+prompt_version = "v2.4"
 
 # Ensure the logs directory exists
 os.makedirs("logs", exist_ok=True)

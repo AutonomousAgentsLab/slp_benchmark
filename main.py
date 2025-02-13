@@ -25,7 +25,7 @@ def arg_parser():
     parser = argparse.ArgumentParser(description="Run the SpeechEval")
     parser.add_argument("--dataset_name", type=str, default="MagicLuke/UltraSuite-Cleft-Audio", help="Name of the dataset to be used")
     parser.add_argument("--split", type=str, default="train", help="Split of the dataset to be used")
-    parser.add_argument("--prompt_version", type=str, default="v2.2", help="Version of the output")
+    parser.add_argument("--prompt_version", type=str, default="v2.4", help="Version of the output")
     parser.add_argument("--log_file", type=str, default="logs/test.log", help="Log file")
     args = parser.parse_args()
     
@@ -41,7 +41,7 @@ def main():
     # # 1. init prompt
     num_audio = 1 # number of audio clips to input at a time
 
-    llm,sampling_params = model_utils.init_ultravox(num_audio)
+    llm,sampling_params = ultravox.model_init(num_audio)
     
     # 2. prepare input
     # for each input: 
@@ -54,8 +54,8 @@ def main():
     # dataset = load_dataset("MagicLuke/UltraSuite-UX2020-Audio",split="train")
     # dataset = load_dataset("MagicLuke/UltraSuite-UXSSD-Audio",split="train")
     
-    dataset = load_dataset(args.dataset_name,split=args.split)
-    dataset = dataset.select(range(4))
+    dataset = load_dataset(args.dataset_name,"default",split=args.split)
+    # dataset = dataset.select(range(4))
     # print(dataset)
     tic = time.time()
     speaker2audio, speaker2info = dataset_utils.prep_dataset(dataset)
@@ -85,13 +85,13 @@ def main():
             # The child's age is {age}. 
             # The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.2
             
-            prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
-            1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
-            2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
-            3. Provide your response without any additional explanation, commentary, or unnecessary text. Only 'Healthy' or 'Unhealthy'.
-            Note:
-            The child's age is {age}. 
-            The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.3
+            # prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
+            # 1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
+            # 2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
+            # 3. Provide your response without any additional explanation, commentary, or unnecessary text. Only 'Healthy' or 'Unhealthy'.
+            # Note:
+            # The child's age is {age}. 
+            # The prompt text and the utterance recording date/time are as follows: {trans}.""" # v2.3
             # prompt = f"""You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
             # 1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
             # 2. Conclude your analysis with one of the following labels only: 'Healthy' (typical development) or 'Unhealthy' (potential concerns).
@@ -100,20 +100,30 @@ def main():
             # The child's age is {age}. 
             # """ # v1.2
             # prompt = "what is in the audio?"
+            
+            prompt = f"""
+            You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. Based on your professional expertise:
+            1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder.
+            2. Conclude your analysis with one of the following labels only: 'Typical' (speech within normal limits) or 'Atypical' (potential concern).
+            3. Provide your response without any additional explanation, commentary, or unnecessary text. Only 'Typical' or 'Atypical'.
+
+            Note:
+            The child's age is {age}.
+            The prompt text and the utterance recording date/time are as follows: {trans}.
+            """ # v2.4
             model_input = ultravox.apply_input_template(audios,prompt)
             # print(model_input)
             outputs = llm.generate(model_input, sampling_params)
             
             
             generated_text = "".join([o.outputs[0].text for o in outputs])
-            print(generated_text)
+            # print(generated_text)
             speaker2inputs[speaker]["prompt"].append(prompt)
             speaker2inputs[speaker]["generated_text"].append(generated_text)
            
         
     output_dict = ultravox.inverse_transform_audio(speaker2inputs)
-    # output_dict.push_to_hub("MagicLuke/UltraSuite-Cleft-Audio",config_name="v2.0")
-    # output_dict.push_to_hub(args.dataset_name,config_name=args.prompt_version)
+    output_dict.push_to_hub(args.dataset_name,config_name=args.prompt_version)
     # print(output_dict)
     end_time = time.time()
     logger.info(f"Time taken for model inference: {end_time-start_time}s")
