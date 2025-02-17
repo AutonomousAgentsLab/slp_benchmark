@@ -4,119 +4,125 @@ channels:
   - https://software.repos.intel.com/python/conda/
   - defaults
 dependencies:
-  - _libgcc_mutex=0.1
-  - _openmp_mutex=4.5
-  - aom=3.6.0
-  - asttokens=2.4.1
-  - bzip2=1.0.8
-  - c-ares=1.19.1
-  - ca-certificates=2024.12.31
-  - cairo=1.16.0
-  - comm=0.2.2
-  - curl=8.4.0
-  - dav1d=1.2.1
-  - debugpy=1.8.9
-  - decorator=5.1.1
-  - exceptiongroup=1.2.2
-  - executing=2.1.0
-  - expat=2.6.3
-  - ffmpeg=6.1.1
-  - fontconfig=2.14.1
-  - freetype=2.12.1
-  - gdbm=1.18
-  - gettext=0.21.0
-  - giflib=5.2.2
-  - git=2.45.2
-  - glib=2.78.4
-  - glib-tools=2.78.4
-  - graphite2=1.3.14
-  - harfbuzz=4.3.0
-  - icu=73.1
-  - importlib-metadata=8.5.0
-  - ipykernel=6.29.5
-  - ipython=8.30.0
-  - jedi=0.19.2
-  - jpeg=9e
-  - jupyter_client=8.6.3
-  - jupyter_core=5.7.2
-  - krb5=1.21.3
-  - lame=3.100
-  - ld_impl_linux-64=2.40
-  - leptonica=1.82.0
-  - lerc=4.0.0
-  - libarchive=3.7.7
-  - libcurl=8.4.0
-  - libdeflate=1.22
-  - libedit=3.1.20230828
-  - libev=4.33
-  - libevent=2.1.12
-  - libffi=3.4.4
-  - libgcc=14.2.0
-  - libgcc-ng=14.2.0
-  - libglib=2.78.4
-  - libgomp=14.2.0
-  - libiconv=1.16
-  - libnghttp2=1.57.0
-  - libogg=1.3.5
-  - libopus=1.3.1
-  - libpng=1.6.39
-  - libsodium=1.0.20
-  - libssh2=1.11.1
-  - libstdcxx=14.2.0
-  - libstdcxx-ng=11.2.0
-  - libtheora=1.1.1
-  - libtiff=4.5.1
-  - libuuid=1.41.5
-  - libvorbis=1.3.7
-  - libvpx=1.13.1
-  - libwebp=1.3.2
-  - libwebp-base=1.3.2
-  - libxcb=1.15
-  - libxml2=2.13.5
-  - libzlib=1.2.13
-  - lz4-c=1.9.4
-  - matplotlib-inline=0.1.7
-  - ncurses=6.4
-  - nest-asyncio=1.6.0
-  - openh264=2.1.1
-  - openjpeg=2.5.2
-  - openssl=3.4.0
-  - packaging=24.2
-  - parso=0.8.4
-  - pcre2=10.42
-  - perl=5.34.0
-  - pexpect=4.9.0
-  - pickleshare=0.7.5
-  - pip=24.2
-  - pixman=0.40.0
-  - platformdirs=4.3.6
-  - prompt-toolkit=3.0.48
-  - psutil=6.1.0
-  - ptyprocess=0.7.0
-  - pure_eval=0.2.3
-  - pygments=2.18.0
-  - python=3.10.15
-  - python-dateutil=2.9.0.post0
-  - python_abi=3.10
-  - pyzmq=26.2.0
-  - readline=8.2
-  - setuptools=75.1.0
-  - six=1.16.0
-  - sqlite=3.45.3
-  - stack_data=0.6.2
-  - tesseract=5.2.0
-  - tk=8.6.14
-  - tmux=3.3a
-  - tornado=6.4.2
-  - traitlets=5.14.3
-  - typing_extensions=4.12.2
-  - wcwidth=0.2.13
-  - wheel=0.44.0
-  - xz=5.4.6
-  - zeromq=4.3.5
-  - zipp=3.21.0
-  - zlib=1.2.13
-  - zstd=1.5.6
+  - _libgcc_mutex=0.1=conda_forge
+  - _openmp_mutex=4.5=2_gnu
+  - aom=3.6.0=h6a678d5_0
+  - asttokens=2.4.1=pyhd8ed1ab_0
+  - bzip2=1.0.8=h4bc722e_7
+  - c-ares=1.19.1=hd590300_0
+  - ca-certificates=2024.12.31=h06a4308_0
+  - cairo=1.16.0=hb05425b_5
+  - comm=0.2.2=pyhd8ed1ab_1
+  - curl=8.4.0=hca28451_0
+  - dav1d=1.2.1=hd590300_0
+  - debugpy=1.8.9=py310hf71b8c6_0
+  - decorator=5.1.1=pyhd8ed1ab_1
+  - exceptiongroup=1.2.2=pyhd8ed1ab_1
+  - executing=2.1.0=pyhd8ed1ab_1
+  - expat=2.6.3=h5888daf_0
+  - ffmpeg=6.1.1=he32514a_1
+  - fontconfig=2.14.1=h55d465d_3
+  - freetype=2.12.1=h267a509_2
+  - gdbm=1.18=h0a1914f_2
+  - gettext=0.21.0=hedfda30_2
+  - gh=2.67.0=h76a2195_0
+  - giflib=5.2.2=hd590300_0
+  - git=2.45.2=pl5340h9abc3c3_1
+  - glib=2.78.4=h6a678d5_0
+  - glib-tools=2.78.4=h6a678d5_0
+  - graphite2=1.3.14=h295c915_1
+  - harfbuzz=4.3.0=hf52aaf7_2
+  - icu=73.1=h6a678d5_0
+  - importlib-metadata=8.5.0=pyha770c72_1
+  - ipykernel=6.29.5=pyh3099207_0
+  - ipython=8.30.0=pyh707e725_0
+  - jedi=0.19.2=pyhd8ed1ab_1
+  - jpeg=9e=h0b41bf4_3
+  - jupyter_client=8.6.3=pyhd8ed1ab_1
+  - jupyter_core=5.7.2=pyh31011fe_1
+  - krb5=1.21.3=h143b758_0
+  - lame=3.100=h166bdaf_1003
+  - ld_impl_linux-64=2.40=hf3520f5_7
+  - leptonica=1.82.0=h42c8aad_2
+  - lerc=4.0.0=h6a678d5_0
+  - libarchive=3.7.7=hfab0078_0
+  - libcurl=8.4.0=hca28451_0
+  - libdeflate=1.22=hb9d3cd8_0
+  - libedit=3.1.20230828=h5eee18b_0
+  - libev=4.33=hd590300_2
+  - libevent=2.1.12=hf998b51_1
+  - libexpat=2.6.3=h5888daf_0
+  - libffi=3.4.4=h6a678d5_1
+  - libgcc=14.2.0=h77fa898_1
+  - libgcc-ng=14.2.0=h69a702a_1
+  - libglib=2.78.4=hdc74915_0
+  - libgomp=14.2.0=h77fa898_1
+  - libiconv=1.16=h516909a_0
+  - libnghttp2=1.57.0=h2d74bed_0
+  - libogg=1.3.5=h4ab18f5_0
+  - libopus=1.3.1=h7f98852_1
+  - libpng=1.6.39=h753d276_0
+  - libsodium=1.0.20=h4ab18f5_0
+  - libsqlite=3.45.3=h2797004_0
+  - libssh2=1.11.1=h251f7ec_0
+  - libstdcxx=14.2.0=hc0a3c3a_1
+  - libstdcxx-ng=11.2.0=he4da1e4_16
+  - libtheora=1.1.1=h4ab18f5_1006
+  - libtiff=4.5.1=hffd6297_1
+  - libuuid=1.41.5=h5eee18b_0
+  - libvorbis=1.3.7=h9c3ff4c_0
+  - libvpx=1.13.1=h6a678d5_0
+  - libwebp=1.3.2=h11a3e52_0
+  - libwebp-base=1.3.2=hd590300_1
+  - libxcb=1.15=h0b41bf4_0
+  - libxml2=2.13.5=hfdd30dd_0
+  - libzlib=1.2.13=h4ab18f5_6
+  - lz4-c=1.9.4=h6a678d5_1
+  - matplotlib-inline=0.1.7=pyhd8ed1ab_1
+  - ncurses=6.4.20240210=h59595ed_0
+  - nest-asyncio=1.6.0=pyhd8ed1ab_1
+  - openh264=2.1.1=h780b84a_0
+  - openjpeg=2.5.2=he7f1fd0_0
+  - openssl=3.4.0=h7b32b05_1
+  - packaging=24.2=pyhd8ed1ab_2
+  - parso=0.8.4=pyhd8ed1ab_1
+  - pcre2=10.42=hcad00b1_0
+  - perl=5.34.0=h5eee18b_2
+  - pexpect=4.9.0=pyhd8ed1ab_1
+  - pickleshare=0.7.5=pyhd8ed1ab_1004
+  - pip=24.2=pyh8b19718_1
+  - pixman=0.40.0=h36c2ea0_0
+  - platformdirs=4.3.6=pyhd8ed1ab_1
+  - prompt-toolkit=3.0.48=pyha770c72_1
+  - psutil=6.1.0=py310ha75aee5_0
+  - pthread-stubs=0.4=hb9d3cd8_1002
+  - ptyprocess=0.7.0=pyhd8ed1ab_1
+  - pure_eval=0.2.3=pyhd8ed1ab_1
+  - pygments=2.18.0=pyhd8ed1ab_1
+  - python=3.10.15=he870216_1
+  - python-dateutil=2.9.0.post0=pyhff2d567_1
+  - python_abi=3.10=2_cp310
+  - pyzmq=26.2.0=py310h71f11fc_3
+  - readline=8.2=h8228510_1
+  - setuptools=75.1.0=pyhd8ed1ab_0
+  - six=1.16.0=pyhd8ed1ab_1
+  - sqlite=3.45.3=h2c6b66d_0
+  - stack_data=0.6.2=pyhd8ed1ab_0
+  - tesseract=5.2.0=h6a678d5_2
+  - tk=8.6.14=h39e8969_0
+  - tmux=3.3a=hb25038b_1
+  - tornado=6.4.2=py310ha75aee5_0
+  - traitlets=5.14.3=pyhd8ed1ab_1
+  - typing_extensions=4.12.2=pyha770c72_1
+  - wcwidth=0.2.13=pyhd8ed1ab_1
+  - wheel=0.44.0=pyhd8ed1ab_0
+  - xorg-libxau=1.0.12=hb9d3cd8_0
+  - xorg-libxdmcp=1.1.5=hb9d3cd8_0
+  - xz=5.4.6=h5eee18b_1
+  - zeromq=4.3.5=h3b0a872_7
+  - zipp=3.21.0=pyhd8ed1ab_1
+  - zlib=1.2.13=h4ab18f5_6
+  - zstd=1.5.6=hc292b87_0
   - pip:
       - accelerate==1.2.1
       - aiohappyeyeballs==2.4.3
@@ -132,13 +138,14 @@ dependencies:
       - audioread==3.0.1
       - black==24.10.0
       - blake3==1.0.2
+      - cachetools==5.5.1
       - certifi==2024.8.30
       - cffi==1.17.1
       - charset-normalizer==3.4.0
       - click==8.1.7
       - cloudpickle==3.1.0
       - colorful==0.5.6
-      - compressed-tensors==0.8.1
+      - compressed-tensors==0.9.1
       - contourpy==1.3.1
       - cycler==0.12.1
       - datasets==3.1.0
@@ -273,12 +280,13 @@ dependencies:
       - textual==1.0.0
       - threadpoolctl==3.5.0
       - tiktoken==0.7.0
-      - tokenizers==0.20.3
+      - tokenizers==0.21.0
       - tomli==2.2.1
       - torch==2.5.1
+      - torchaudio==2.5.1
       - torchvision==0.20.1
       - tqdm==4.67.1
-      - transformers==4.46.3
+      - transformers==4.49.0.dev0
       - triton==3.1.0
       - tueplots==0.0.17
       - tzdata==2024.2
@@ -287,7 +295,7 @@ dependencies:
       - uvicorn==0.32.1
       - uvloop==0.21.0
       - virtualenv==20.29.1
-      - vllm==0.6.6
+      - vllm==0.7.2
       - wandb==0.18.7
       - watchfiles==1.0.0
       - websockets==14.1
