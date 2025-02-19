@@ -126,6 +126,7 @@ def get_huggingface_model_list(label):
 
 def main():
     labels = ["audio-text-to-text", "any-to-any"]
+    # labels = ["audio-text-to-text"]
     NUM_GPUS = torch.cuda.device_count()
     # We will store all results here
     results = []
@@ -134,6 +135,7 @@ def main():
         model_list = get_huggingface_model_list(label)
 
         for model_id in model_list:
+            # model_id = "Qwen/Qwen2-Audio-7B-Instruct"
             print(f"\n=== Processing model: {model_id} ===")
             # A dict to record the status and outcome for this model
             result_dict = {
@@ -161,6 +163,7 @@ def main():
                 output_text = send_request(model_id)
                 # If we get here, the model processed the request (case #3)
                 print(f"Model '{model_id}' response:\n{output_text}\n")
+                print("Model passed the test and will be added to list")
                 result_dict["status"] = "success"
                 result_dict["response"] = output_text
             except ServerResponseError as e:
@@ -189,3 +192,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

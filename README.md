@@ -1,7 +1,7 @@
 # SpeechEval
 
 ## 0. Env Set up:
-This project uses a Conda environment defined in conda_env.yml. To create and activate the environment:
+This project uses a Conda environment defined in environment.yml with Python=3.10. To create and activate the environment:
 ```sh
 # Create the environment
 conda env create -f environment.yml
