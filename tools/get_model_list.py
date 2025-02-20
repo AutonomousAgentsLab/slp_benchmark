@@ -14,14 +14,17 @@ class ServerResponseError(Exception):
     """Custom exception for server response failures."""
     pass
 
-def start_server(model_name, num_gpus, timeout=600, url="http://localhost:8000"):
+def start_server(model_name, num_gpus, timeout=600, host="localhost", port=8000):
     """Starts the vLLM server, tracks its output, and ensures successful startup."""
     cmd = [
         "vllm", "serve", model_name,
+        "--host", host,
+        "--port", str(port),
         "--tensor-parallel-size", str(num_gpus),
         "--trust-remote-code"
+        
     ]
-    
+    url = f"http://{host}:{port}"
     process = subprocess.Popen(
         cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1
     )
@@ -39,7 +42,9 @@ def start_server(model_name, num_gpus, timeout=600, url="http://localhost:8000")
         try:
             response = requests.get(f"{url}/v1/models") 
             if response.status_code == 200:
-                print(f"Server for '{model_name}' is ready!")
+                print(f"Server for '{model_name}' is successfully started at {url}!")
+
+                
                 return process
         except requests.exceptions.RequestException:
             pass  # The server may not be up yet
@@ -92,7 +97,7 @@ def get_huggingface_model_list(label):
     """Fetches models from Hugging Face API with a given label (pipeline tag)."""
     HF_API_URL = "https://huggingface.co/api/models"
     HEADERS = {"Authorization": "Bearer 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"}  # Replace with your token
-
+    
     all_models = []
     limit = 1000
     skip = 0
@@ -125,6 +130,10 @@ def get_huggingface_model_list(label):
 
 
 def main():
+    
+    HOST="localhost" # Replace with your preferred host
+    PORT=8000 # Replace with your preferred port
+    
     labels = ["audio-text-to-text", "any-to-any"]
     # labels = ["audio-text-to-text"]
     NUM_GPUS = torch.cuda.device_count()
@@ -147,7 +156,7 @@ def main():
 
             # 1) Try to start the server
             try:
-                process = start_server(model_id, num_gpus=NUM_GPUS)
+                process = start_server(model_id, num_gpus=NUM_GPUS, host=HOST, port=PORT)
             except ServerStartError as e:
                 # Server could not start (case #1)
                 print(f"Cannot load model '{model_id}': {e}")
