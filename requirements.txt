@@ -3,3 +3,4 @@ vllm[audio]
 transformers
 torch
 openai
+matplotlib

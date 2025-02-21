@@ -5,6 +5,26 @@ import json
 import base64
 import torch
 from openai import OpenAI
+import os, threading
+
+GLOBAL_LOG_FILE = "vllm_serve_console.txt"
+
+# Initialize or clear the global log file at the start
+if not os.path.exists(GLOBAL_LOG_FILE):
+    with open(GLOBAL_LOG_FILE, "w", encoding="utf-8") as f:
+        f.write("=== vLLM Server Global Log ===\n")
+
+def stream_output(pipe, pipe_name, stop_event):
+    """Reads subprocess output and writes to global log, exits when stopped."""
+    with open(GLOBAL_LOG_FILE, "a", encoding="utf-8") as log_file:
+        for line in iter(pipe.readline, ''):
+            if stop_event.is_set():
+                break  # Exit if stop_event is triggered
+            log_line = f"{pipe_name}: {line.strip()}"
+            # print(log_line)
+            log_file.write(log_line + "\n")
+    pipe.close()
+    
 
 class ServerStartError(Exception):
     """Custom exception for server startup failures."""
@@ -25,27 +45,54 @@ def start_server(model_name, num_gpus, timeout=600, host="localhost", port=8000)
         
     ]
     url = f"http://{host}:{port}"
+    
+    with open(GLOBAL_LOG_FILE, "a", encoding="utf-8") as log_file:
+        log_file.write(f"\n=== Starting server for model: {model_name} ===\n")
+        log_file.write(f"Command: {' '.join(cmd)}\n")
+        
     process = subprocess.Popen(
         cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1
     )
+    
+    # Event to signal threads to stop
+    stop_event = threading.Event()
+
+    # Start threads to stream stdout and stderr
+    stdout_thread = threading.Thread(target=stream_output, args=(process.stdout, "STDOUT", stop_event))
+    stderr_thread = threading.Thread(target=stream_output, args=(process.stderr, "STDERR", stop_event))
+    stdout_thread.start()
+    stderr_thread.start()
 
     start_time = time.time()
     
     # Check server readiness by hitting /v1/models.
     while True:
         # If the process has crashed/terminated, capture its error and raise.
-        if process.poll() is not None:
-            full_error = process.stderr.read().strip()
-            raise ServerStartError(f"Failed to start vLLM server:\n{full_error}")
+        # if process.poll() is not None:
+        #     full_error = process.stderr.read().strip()
+        #     raise ServerStartError(f"Failed to start vLLM server:\n{full_error}")
         
+        if process.poll() is not None:
+            full_error = ""
+            try:
+                if process.stderr and not process.stderr.closed:
+                    full_error = process.stderr.read().strip()
+            except ValueError:
+                full_error = "stderr was closed before reading."
+            raise ServerStartError(f"Failed to start vLLM server:\n{full_error}")
+
         # Try a health-check request.
         try:
             response = requests.get(f"{url}/v1/models") 
             if response.status_code == 200:
                 print(f"Server for '{model_name}' is successfully started at {url}!")
-
                 
-                return process
+                ## Terminate the printing thread
+                stop_event.set()
+                
+                return process, stdout_thread, stderr_thread, stop_event
+
+            
         except requests.exceptions.RequestException:
             pass  # The server may not be up yet
         
@@ -56,6 +103,24 @@ def start_server(model_name, num_gpus, timeout=600, host="localhost", port=8000)
             )
         
         time.sleep(1)
+
+def stop_server(process, stdout_thread, stderr_thread, stop_event):
+    """Gracefully terminates the server and associated threads."""
+    print("Stopping server and cleaning up...")
+
+    # 1. Terminate the subprocess
+    process.terminate()
+    process.wait()
+
+    # 2. Signal threads to stop
+    stop_event.set()
+
+    # 3. Ensure threads have finished
+    stdout_thread.join()
+    stderr_thread.join()
+
+    print("Server stopped and threads cleaned up.")
+
 
 def send_request(model, audio_path="alloy.wav", url="http://localhost:8000", api_key="EMPTY"):
     """Sends a single chat request with audio+text using OpenAI API format."""
@@ -156,7 +221,7 @@ def main():
 
             # 1) Try to start the server
             try:
-                process = start_server(model_id, num_gpus=NUM_GPUS, host=HOST, port=PORT)
+                process, stdout_thread, stderr_thread, stop_event  = start_server(model_id, num_gpus=NUM_GPUS, host=HOST, port=PORT)
             except ServerStartError as e:
                 # Server could not start (case #1)
                 print(f"Cannot load model '{model_id}': {e}")
@@ -187,8 +252,10 @@ def main():
                 result_dict["error_message"] = str(e)
             
             # Always terminate the server
-            process.terminate()
-            process.wait()
+            stop_server(process, stdout_thread, stderr_thread, stop_event)
+
+            # process.terminate()
+            # process.wait()
             
             # Record the result
             results.append(result_dict)
