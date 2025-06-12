@@ -3,7 +3,7 @@ import argparse
 import yaml
 
 from datetime import datetime
-from finetune.constants import LF_FINETUNE, HELM_EVALUTE
+from constants import LF_FINETUNE, HELM_EVALUTE
 from utils import create_dataset
 
 
@@ -38,8 +38,10 @@ def main(args):
         )
 
         # Read the training and export configurations
-        train_config = yaml.safe_load(open(args.train_config, "r", encoding="utf-8"))
-        export_config = yaml.safe_load(open(args.export_config, "r", encoding="utf-8"))
+        train_config = yaml.safe_load(
+            open(args.train_config, "r", encoding="utf-8"))
+        export_config = yaml.safe_load(
+            open(args.export_config, "r", encoding="utf-8"))
 
         # Update configurations with command line arguments
         train_config["model_name_or_path"] = current_model_name
@@ -51,7 +53,8 @@ def main(args):
         )
         train_config["gradient_accumulation_steps"] = max(
             1,
-            args.batch_size // (train_config["per_device_train_batch_size"] * num_gpus),
+            args.batch_size // (
+                train_config["per_device_train_batch_size"] * num_gpus),
         )
         current_adapter_name = train_config["output_dir"]
 
@@ -102,7 +105,8 @@ def main(args):
         )
 
         # Log the finetuning completion
-        print(f"Finetuning completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(
+            f"Finetuning completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
         # Log the evaluation command
         print(
@@ -118,7 +122,8 @@ def main(args):
         )
 
         # Log the evaluation completion
-        print(f"Evaluation completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(
+            f"Evaluation completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
 
 if __name__ == "__main__":
