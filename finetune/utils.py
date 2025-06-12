@@ -11,7 +11,7 @@ import soundfile as sf
 import random
 
 
-def load_model(model_name, attn_implementation="flash_attention_2"):
+def load_model(model_name, attn_implementation=None):
     if "qwen2.5-omni" in model_name.lower():
         model = Qwen2_5OmniForConditionalGeneration.from_pretrained(
             model_name,
