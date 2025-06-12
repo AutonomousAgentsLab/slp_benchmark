@@ -35,6 +35,7 @@ def main(args):
         current_dataset = create_dataset(
             model_name=current_model_name,
             num_samples=args.nsample,
+            batch_size=args.batch_size,
         )
 
         # Read the training and export configurations

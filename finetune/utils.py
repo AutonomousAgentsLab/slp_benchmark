@@ -150,7 +150,7 @@ def create_dataset(model_name, num_samples, batch_size=32):
 
     # inference for disordered speech by batch
     for i in range(0, num_samples, batch_size):
-        batch_prompts = speech_generation_prompts[i : i + batch_size]
+        batch_prompts = speech_generation_prompts[i: i + batch_size]
         speaker = random.choice(list_speakers)
         transcripts, audios = inference(
             model,

@@ -40,7 +40,7 @@ helm-run --run-entries \
     --max-eval-instances 1000
 """
 
-SYSTEM_PROMPT = "You are a helpful assistant."
+SYSTEM_PROMPT = "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."
 TRANSCRIPT_GENERATION_PROMPT = "Assuming you are a speech therapist who is helping children with speech disorders. Generate a sentence containing 3 - 10 words that suitable for testing children speech disorders. Return only the sentence and nothing else."
 SPEECH_GENERATION_PROMPT = """Assuming you are a child with speech disordered. {disorder_description} Generate a corresponding transcript with the `{disorder_type} disorder` when the child say "{transcript}". Return only the transcript text and nothing else."""
 
