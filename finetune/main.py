@@ -3,7 +3,7 @@ import argparse
 import yaml
 
 from datetime import datetime
-from commands import LF_FINETUNE, HELM_EVALUTE
+from finetune.constants import LF_FINETUNE, HELM_EVALUTE
 from utils import create_dataset
 
 
