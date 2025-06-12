@@ -133,14 +133,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--train_config",
         type=str,
-        required=True,
         default="./configs/base_finetune.yaml",
         help="Path to the training configuration file.",
     )
     parser.add_argument(
         "--export_config",
         type=str,
-        required=True,
         default="./configs/base_export.yaml",
         help="Path to the export configuration file.",
     )
