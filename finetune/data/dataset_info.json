@@ -1,0 +1,16 @@
+{
+  "qwen2.5-omni-3b_dataset_4_iter0": {
+    "file_name": "qwen2.5-omni-3b_dataset_4_iter0/qwen2.5-omni-3b_dataset_4_iter0.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  }
+}

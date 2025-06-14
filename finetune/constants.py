@@ -41,14 +41,17 @@ helm-run --run-entries \
 """
 
 SYSTEM_PROMPT = "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."
-TRANSCRIPT_GENERATION_PROMPT = "Assuming you are a speech therapist who is helping children with speech disorders. Generate a sentence containing 3 - 10 words that suitable for testing children speech disorders. Return only the sentence and nothing else."
-SPEECH_GENERATION_PROMPT = """Assuming you are a child with speech disordered. {disorder_description} Generate a corresponding transcript with the `{disorder_type} disorder` when the child say "{transcript}". Return only the transcript text and nothing else."""
+TRANSCRIPT_GENERATION_PROMPT = (
+    "Generate one simple sentence. Return only the sentence and nothing else."
+)
+NORMAL_SPEECH_GENERATION_PROMPT = "Repeat the following sentence. Return only the sentence and nothing else. The sentence is: {transcript}"
+DISORDERED_SPEECH_GENERATION_PROMPT = """Assuming you are a child with speech disordered. {disorder_description} Generate a corresponding transcript with the `{disorder_type} disorder` when the child say: "{transcript}". Return only the transcript text and nothing else."""
 
 DISORDER_DESCRIPTION = {
-    "addition": "The children with addition disorder will insert of an extra sound into a word.",
-    "substitution": "The children with substitution disorder will replace a sound in a word with another sound.",
-    "omission": "The children with omission disorder will leave out a sound in a word.",
-    "stuttering": "The children with stuttering disorder will repeat a sound or syllable in a word.",
+    "addition": "The children with `addition disorder` will insert of an extra sound into a word.",
+    "substitution": "The children with `substitution disorder` will replace a sound in a word with another sound.",
+    "omission": "The children with `omission disorder` will leave out a sound in a word.",
+    "stuttering": "The children with `stuttering disorder` will repeat a sound or syllable in a word.",
 }
 
 # set use audio in video

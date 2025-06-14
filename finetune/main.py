@@ -36,13 +36,12 @@ def main(args):
             model_name=current_model_name,
             num_samples=args.nsample,
             batch_size=args.batch_size,
+            iteration=iter,
         )
 
         # Read the training and export configurations
-        train_config = yaml.safe_load(
-            open(args.train_config, "r", encoding="utf-8"))
-        export_config = yaml.safe_load(
-            open(args.export_config, "r", encoding="utf-8"))
+        train_config = yaml.safe_load(open(args.train_config, "r", encoding="utf-8"))
+        export_config = yaml.safe_load(open(args.export_config, "r", encoding="utf-8"))
 
         # Update configurations with command line arguments
         train_config["model_name_or_path"] = current_model_name
@@ -54,15 +53,14 @@ def main(args):
         )
         train_config["gradient_accumulation_steps"] = max(
             1,
-            args.batch_size // (
-                train_config["per_device_train_batch_size"] * num_gpus),
+            args.batch_size // (train_config["per_device_train_batch_size"] * num_gpus),
         )
         current_adapter_name = train_config["output_dir"]
 
         # Update export configuration
         export_config["model_name_or_path"] = current_model_name
         export_config["adapter_name_or_path"] = current_adapter_name
-        export_config["export_dir"] = f"{args.finetuning_dir}/iter_{iter + 1}/model"
+        export_config["export_dir"] = f"{args.finetuning_dir}/iter_{iter + 1}"
         current_model_name = export_config["export_dir"]
 
         # Save the updated configurations back to the files
@@ -74,8 +72,8 @@ def main(args):
             yaml.safe_dump(export_config, f, default_flow_style=False)
 
         # Log the current configuration
-        print(f"Using model: {args.model_name}")
-        print(f"Using dataset: {args.dataset}")
+        print(f"Using model: {current_model_name}")
+        print(f"Using dataset: {current_dataset}")
         print(f"Evaluation directory: {args.evaluation_dir}")
         print(f"Finetuning directory: {args.finetuning_dir}")
         print(f"Number of samples per iteration: {args.nsample}")
@@ -85,13 +83,6 @@ def main(args):
         # Log the training configuration
         print(f"Training configuration: {current_finetune_config}")
         print(f"Export configuration: {current_export_config}")
-        # Log the environment variables
-        print(f"Environment variables set for iteration {iter + 1}:")
-        print(f"MODEL_NAME: {os.environ['MODEL_NAME']}")
-        print(f"DATASET: {os.environ['DATASET']}")
-        print(f"EVALUATION_DIR: {os.environ['EVALUATION_DIR']}")
-        print(f"FINETUNING_DIR: {os.environ['FINETUNING_DIR']}")
-        print(f"NSAMPLE: {os.environ['NSAMPLE']}")
 
         # Log the finetuning command
         print(
@@ -106,12 +97,11 @@ def main(args):
         )
 
         # Log the finetuning completion
-        print(
-            f"Finetuning completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"Finetuning completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
         # Log the evaluation command
         print(
-            f"Running evaluation command: {HELM_EVALUTE.format(evaluation_dir=f'{args.evaluation_dir}/iter_{iter + 1}', finetuning_dir=f'{args.finetuning_dir}/iter_{iter + 1}')}"
+            f"Running evaluation command: {HELM_EVALUTE.format(evaluation_dir=f'{args.evaluation_dir}/iter_{iter + 1}', model_name=current_model_name)}"
         )
 
         # Run evaluation command
@@ -123,8 +113,7 @@ def main(args):
         )
 
         # Log the evaluation completion
-        print(
-            f"Evaluation completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"Evaluation completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
 
 if __name__ == "__main__":
