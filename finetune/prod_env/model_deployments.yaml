@@ -1,0 +1,19 @@
+model_deployments:
+- client_spec:
+    class_name: helm.clients.audio_language.qwen2_5_omni_client.Qwen2_5OmniAudioLMClient
+  max_sequence_length: 8191
+  model_name: qwen/qwen2.5-omni-3b
+  name: huggingface/qwen2.5-omni-3b
+  tokenizer_name: qwen/qwen2.5-omni-7b
+- client_spec:
+    class_name: helm.clients.audio_language.qwen2_5_omni_client.Qwen2_5OmniAudioLMClient
+  max_sequence_length: 8191
+  model_name: finetuning_results/iter_2
+  name: huggingface/finetuning_results_iter_2
+  tokenizer_name: qwen/qwen2.5-omni-7b
+- client_spec:
+    class_name: helm.clients.audio_language.qwen2_5_omni_client.Qwen2_5OmniAudioLMClient
+  max_sequence_length: 8191
+  model_name: finetuning_results/iter_1
+  name: huggingface/finetuning_results_iter_1
+  tokenizer_name: qwen/qwen2.5-omni-7b
