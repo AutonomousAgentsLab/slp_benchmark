@@ -264,7 +264,6 @@ def create_dataset(
 
     # Define prompts and disorder types
     list_of_disorder_types = list(DISORDER_DESCRIPTION.keys())
-    num_disorder_types = len(list_of_disorder_types)
     list_speakers = ["Chelsie", "Ethan"]
 
     # Generate normal speech transcripts
@@ -282,12 +281,6 @@ def create_dataset(
 
     # Generate normal speech audios
     normal_audios = []
-    normal_speech_generation_prompts = [
-        NORMAL_SPEECH_GENERATION_PROMPT.format(transcript=transcript)
-        for transcript in normal_transcripts
-    ]
-
-    # Inference for normal speech by batch
     for transcript in tqdm(normal_transcripts, desc="Generating normal speech audios"):
         speaker = random.choice(list_speakers)
         for _ in range(5):  # Retry up to 5 times to ensure transcript matches

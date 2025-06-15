@@ -2,9 +2,72 @@ import os
 import argparse
 import yaml
 
+from copy import deepcopy
 from datetime import datetime
-from constants import LF_FINETUNE, HELM_EVALUTE
+from constants import LF_FINETUNE, LF_EXPORT_QWEN_OMNI, LF_EXPORT_OTHER, HELM_EVALUTE
 from utils import create_dataset
+
+
+def add_helm_model(
+    new_model,
+    base_model,
+):
+    model_deployments = yaml.safe_load(
+        open("prod_env/model_deployments.yaml", "r", encoding="utf-8")
+    )
+    model_metadata = yaml.safe_load(
+        open("prod_env/model_metadata.yaml", "r", encoding="utf-8")
+    )
+
+    # model_deployments.yaml
+    base_model_info = None
+    del_idx = None
+    for idx, model in enumerate(model_deployments["model_deployments"]):
+        if model["model_name"].lower() == base_model.lower():
+            base_model_info = model
+
+        if model["model_name"].lower() == new_model.lower():
+            del_idx = idx
+
+    if not base_model_info:
+        raise ValueError(f"Base model {base_model} not found in model_deployments.yaml")
+
+    if del_idx is not None:
+        del model_deployments["model_deployments"][del_idx]
+
+    new_model_info = deepcopy(base_model_info)
+    new_model_info["name"] = f"huggingface/{new_model.replace('/', '_')}"
+    new_model_info["model_name"] = new_model
+
+    # Save the new model deployment
+    model_deployments["model_deployments"].append(new_model_info)
+    with open("prod_env/model_deployments.yaml", "w", encoding="utf-8") as f:
+        yaml.safe_dump(model_deployments, f, default_flow_style=False)
+
+    # model_metadata.yaml
+    base_model_metadata = None
+    del_idx = None
+    for idx, model in enumerate(model_metadata["models"]):
+        if model["name"].lower() == base_model.lower():
+            base_model_metadata = model
+
+        if model["name"].lower() == new_model.lower():
+            del_idx = idx
+
+    if not base_model_metadata:
+        raise ValueError(f"Base model {base_model} not found in model_metadata.yaml")
+
+    if del_idx is not None:
+        del model_metadata["models"][del_idx]
+
+    new_model_metadata = deepcopy(base_model_metadata)
+    new_model_metadata["name"] = new_model
+    new_model_metadata["display_name"] += f" ({new_model.split('/')[-1]})"
+
+    # Save the new model metadata
+    model_metadata["models"].append(new_model_metadata)
+    with open("prod_env/model_metadata.yaml", "w", encoding="utf-8") as f:
+        yaml.safe_dump(model_metadata, f, default_flow_style=False)
 
 
 def main(args):
@@ -20,6 +83,9 @@ def main(args):
     if num_gpus == 0:
         raise RuntimeError("Please set CUDA_VISIBLE_DEVICES.")
 
+    is_qwen_omni = (args.model_name == "Qwen/Qwen2.5-Omni-3B") or (
+        args.model_name == "Qwen/Qwen2.5-Omni-7B"
+    )
     current_model_name = args.model_name
     current_dataset = None
     current_adapter_name = None
@@ -92,9 +158,21 @@ def main(args):
         os.system(
             LF_FINETUNE.format(
                 train_config=current_finetune_config,
-                export_config=current_export_config,
             )
         )
+        if is_qwen_omni:
+            os.system(
+                LF_EXPORT_QWEN_OMNI.format(
+                    base_model=export_config["model_name_or_path"],
+                    checkpoint=export_config["adapter_name_or_path"],
+                    save_path=export_config["export_dir"],
+                )
+            )
+            os.system(
+                f"wget https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/main/spk_dict.pt -P {export_config['export_dir']}"
+            )
+        else:
+            os.system(LF_EXPORT_OTHER.format(export_config=current_export_config))
 
         # Log the finetuning completion
         print(f"Finetuning completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -102,6 +180,11 @@ def main(args):
         # Log the evaluation command
         print(
             f"Running evaluation command: {HELM_EVALUTE.format(evaluation_dir=f'{args.evaluation_dir}/iter_{iter + 1}', model_name=current_model_name)}"
+        )
+
+        # Add evaluation model to HELM
+        add_helm_model(
+            new_model=export_config["export_dir"], base_model=args.model_name
         )
 
         # Run evaluation command
@@ -123,13 +206,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--train_config",
         type=str,
-        default="./configs/base_finetune.yaml",
+        default="configs/base_finetune.yaml",
         help="Path to the training configuration file.",
     )
     parser.add_argument(
         "--export_config",
         type=str,
-        default="./configs/base_export.yaml",
+        default="configs/base_export.yaml",
         help="Path to the export configuration file.",
     )
     parser.add_argument(
@@ -141,13 +224,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--evaluation_dir",
         type=str,
-        default="./evaluation_results",
+        default="evaluation_results",
         help="Directory to save evaluation results.",
     )
     parser.add_argument(
         "--finetuning_dir",
         type=str,
-        default="./finetuning_results",
+        default="finetuning_results",
         help="Directory to save finetuning results.",
     )
     parser.add_argument(

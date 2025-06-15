@@ -1,0 +1,7 @@
+accelerate==1.7.0
+transformers==4.52.3
+flash-attn==2.7.4.post1
+torch==2.7.0
+vllm==0.9.1
+llamafactory @ git+https://github.com/martinakaduc/LLaMA-Factory.git@d2998aea27cb4c1042f7f5975eed1c101bd2963d
+crfm-helm @ git+https://github.com/martinakaduc/helm.git@2938de65e37207aea45b29e0525bc0f5933ba36e

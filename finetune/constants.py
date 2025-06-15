@@ -1,7 +1,15 @@
-LF_FINETUNE = """export DISABLE_VERSION_CHECK=1
-llamafactory-cli train {train_config}
-llamafactory-cli export {export_config}
-"""
+LF_PATH = "/dfs/scratch0/sttruong/LLaMA-Factory/scripts"
+LF_FINETUNE = (
+    "export DISABLE_VERSION_CHECK=1\n" "llamafactory-cli train {train_config}\n"
+)
+LF_EXPORT_QWEN_OMNI = (
+    f"python {LF_PATH}/qwen_omni_merge.py merge_lora "
+    "{base_model} "
+    "{checkpoint} "
+    "--save_path {save_path}\n"
+)
+LF_EXPORT_OTHER = "llamafactory-cli export {export_config}"
+
 
 HELM_EVALUTE = """
 # Binary Classification
