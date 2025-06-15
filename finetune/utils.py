@@ -14,6 +14,7 @@ from transformers import (
 from qwen_omni_utils import process_mm_info
 from nltk import tokenize
 from tqdm import tqdm
+import editdistance
 import soundfile as sf
 import random
 import re
@@ -169,15 +170,24 @@ def post_process_transcripts(transcripts):
 
         # Remove " or ' at the beginning and end
         if cleaned.startswith('"'):
-            cleaned = cleaned.replace('"', "").strip()
+            last_quote_index = cleaned.rfind('"')
+            if last_quote_index != -1:
+                cleaned = cleaned[1:last_quote_index] + cleaned[last_quote_index + 1 :]
+            else:
+                cleaned = cleaned[1:]
+
         elif cleaned.startswith("'"):
-            cleaned = cleaned.replace("'", "").strip()
+            last_quote_index = cleaned.rfind("'")
+            if last_quote_index != -1:
+                cleaned = cleaned[1:last_quote_index] + cleaned[last_quote_index + 1 :]
+            else:
+                cleaned = cleaned[1:]
 
         processed.append(cleaned)
     return processed
 
 
-def make_disorder_transcript(normal_transcript, disorder_type, error_rate=0.4):
+def make_disorder_transcript(normal_transcript, disorder_type, error_rate=0.3):
     vowels = "aeiou"
     consonants = "bcdfghjklmnpqrstvwxyz"
     words = normal_transcript.split()
@@ -276,9 +286,6 @@ def create_dataset(
     Returns:
         str: The path to the created dataset.
     """
-    # Load the model and processor
-    generation_config, model, processor = load_model(model_name)
-
     # Create the dataset directory
     dataset_name = (
         f"{model_name.split('/')[-1].lower()}_dataset_{num_samples}_iter{iteration}"
@@ -295,9 +302,13 @@ def create_dataset(
         print(f"Creating dataset {dataset_name}...")
         os.makedirs(data_dir, exist_ok=True)
 
+    # Load the model and processor
+    generation_config, model, processor = load_model(model_name)
+
     # Define prompts and disorder types
     list_of_disorder_types = list(DISORDER_DESCRIPTION.keys())
     list_speakers = ["Chelsie", "Ethan"]
+    trial = 1
 
     # Generate normal speech transcripts
     normal_transcripts = inference(
@@ -316,7 +327,8 @@ def create_dataset(
     normal_audios = []
     for transcript in tqdm(normal_transcripts, desc="Generating normal speech audios"):
         speaker = random.choice(list_speakers)
-        for _ in range(5):  # Retry up to 5 times to ensure transcript matches
+        has_correct_audio = False
+        for _ in range(trial):  # Retry up to 5 times to ensure transcript matches
             dc_transcript, audio = inference(
                 model,
                 processor,
@@ -331,10 +343,17 @@ def create_dataset(
             dc_transcript = post_process_transcripts(dc_transcript)
             if dc_transcript[0] == transcript:
                 normal_audios.append(audio)
+                has_correct_audio = True
                 break
+
+        if not has_correct_audio:
+            normal_audios.append(None)
 
     # Save normal speech audios
     for i, audio in enumerate(normal_audios):
+        if audio is None:
+            print(f"Warning: Audio for transcript {i} is None, skipping save.")
+            continue
         audio_file_path = os.path.join(data_dir, f"normal_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
 
@@ -357,12 +376,13 @@ def create_dataset(
             ],
             speaker=speaker,
             num_return_sequences=1,
-            do_sample=False,
+            do_sample=True,
             max_new_tokens=32,
             return_audio=True,
         )
         dc_transcripts = post_process_transcripts(dc_transcripts)
-        if dc_transcripts[0] != transcript:
+        diff_count = editdistance.eval(dc_transcripts[0], transcript)
+        if diff_count > 0 and diff_count <= 10:
             disordered_transcripts.append(dc_transcripts[0])
             disordered_audios.append(audios)
         else:
@@ -377,20 +397,39 @@ def create_dataset(
                 else:
                     disorder_type = random.choice(list_of_disorder_types)
 
-            _, audio = inference(
-                model,
-                processor,
-                prompts=[NORMAL_SPEECH_GENERATION_PROMPT.format(transcript=transcript)],
-                speaker=speaker,
-                num_return_sequences=1,
-                do_sample=False,
-                max_new_tokens=32,
-                return_audio=True,
-                generation_config=generation_config,
-            )
-            disordered_audios.append(audio)
+            has_correct_audio = False
+            for _ in range(trial):  # Retry up to 5 times to ensure transcript matches
+                dc_transcript, audio = inference(
+                    model,
+                    processor,
+                    prompts=[
+                        NORMAL_SPEECH_GENERATION_PROMPT.format(
+                            transcript=disordered_transcript
+                        )
+                    ],
+                    speaker=speaker,
+                    num_return_sequences=1,
+                    do_sample=False,
+                    max_new_tokens=32,
+                    return_audio=True,
+                    generation_config=generation_config,
+                )
+                dc_transcript = post_process_transcripts(dc_transcript)
+                if dc_transcript[0] == disordered_transcript:
+                    disordered_audios.append(audio)
+                    has_correct_audio = True
+                    break
+
+            if not has_correct_audio:
+                disordered_audios.append(None)
+
     # Save disordered speech audios
     for i, audio in enumerate(disordered_audios):
+        if audio is None:
+            print(
+                f"Warning: Audio for disordered transcript {i} is None, skipping save."
+            )
+            continue
         audio_file_path = os.path.join(data_dir, f"disordered_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
 
@@ -398,6 +437,9 @@ def create_dataset(
     list_samples = []
 
     for i, transcript in enumerate(normal_transcripts):
+        if normal_audios[i] is None:
+            continue
+
         wav_path = os.path.join(dataset_name, f"normal_speech_{i}.wav")
         list_samples.append(
             {
@@ -413,6 +455,9 @@ def create_dataset(
         )
 
     for i, transcript in enumerate(disordered_transcripts):
+        if disordered_audios[i] is None:
+            continue
+
         wav_path = os.path.join(dataset_name, f"disordered_speech_{i}.wav")
         list_samples.append(
             {

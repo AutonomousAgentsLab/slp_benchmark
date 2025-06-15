@@ -52,7 +52,7 @@ SYSTEM_PROMPT = "You are Qwen, a virtual human developed by the Qwen Team, Aliba
 TRANSCRIPT_GENERATION_PROMPT = (
     "Generate one simple sentence. Return only the sentence and nothing else."
 )
-NORMAL_SPEECH_GENERATION_PROMPT = "Repeat the following sentence. Return only the sentence and nothing else. The sentence is: {transcript}"
+NORMAL_SPEECH_GENERATION_PROMPT = "Repeat exactly the following sentence and do not alter it. Return only the sentence and nothing else. The sentence is: {transcript}"
 DISORDERED_SPEECH_GENERATION_PROMPT = """Assuming you are a child with speech disordered. {disorder_description} Generate a corresponding transcript with the `{disorder_type} disorder` when the child say: "{transcript}". Return only the transcript text and nothing else."""
 
 DISORDER_DESCRIPTION = {
