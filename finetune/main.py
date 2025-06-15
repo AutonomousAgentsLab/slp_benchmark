@@ -86,6 +86,7 @@ def main(args):
     is_qwen_omni = (args.model_name == "Qwen/Qwen2.5-Omni-3B") or (
         args.model_name == "Qwen/Qwen2.5-Omni-7B"
     )
+    short_model_name = args.model_name.split("/")[-1].lower()
     current_model_name = args.model_name
     current_dataset = None
     current_adapter_name = None
@@ -113,7 +114,7 @@ def main(args):
         train_config["model_name_or_path"] = current_model_name
         train_config["dataset"] = current_dataset
         train_config["max_samples"] = args.nsample
-        train_config["output_dir"] = f"{args.finetuning_dir}/iter_{iter + 1}/ckpts"
+        train_config["output_dir"] = f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}/ckpts"
         train_config["per_device_train_batch_size"] = min(
             args.batch_size // num_gpus, 4
         )
@@ -126,7 +127,7 @@ def main(args):
         # Update export configuration
         export_config["model_name_or_path"] = current_model_name
         export_config["adapter_name_or_path"] = current_adapter_name
-        export_config["export_dir"] = f"{args.finetuning_dir}/iter_{iter + 1}"
+        export_config["export_dir"] = f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}"
         current_model_name = export_config["export_dir"]
 
         # Save the updated configurations back to the files
@@ -186,7 +187,7 @@ def main(args):
 
         # Log the evaluation command
         print(
-            f"Running evaluation command: {HELM_EVALUTE.format(evaluation_dir=f'{args.evaluation_dir}/iter_{iter + 1}', model_name=current_model_name)}"
+            f"Running evaluation command: {HELM_EVALUTE.format(evaluation_dir=f'{args.evaluation_dir}/{short_model_name}-iter_{iter + 1}', model_name=current_model_name)}"
         )
 
         # Add evaluation model to HELM
@@ -198,7 +199,7 @@ def main(args):
         os.system(
             HELM_EVALUTE.format(
                 model_name=current_model_name,
-                evaluation_dir=f"{args.evaluation_dir}/iter_{iter + 1}",
+                evaluation_dir=f"{args.evaluation_dir}/{short_model_name}-iter_{iter + 1}",
             )
         )
 
