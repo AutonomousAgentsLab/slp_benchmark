@@ -239,6 +239,30 @@ def make_disorder_transcript(normal_transcript, disorder_type, error_rate=0.4):
     return " ".join(disordered_words)
 
 
+def add_dataset_config(dataset_name, file_name):
+    with open("data/dataset_info.json", "r", encoding="utf-8") as f:
+        dataset_info = json.load(f)
+
+    dataset_info.update(
+        {
+            dataset_name: {
+                "file_name": file_name,
+                "formatting": "sharegpt",
+                "columns": {"messages": "messages", "audios": "audios"},
+                "tags": {
+                    "role_tag": "role",
+                    "content_tag": "content",
+                    "user_tag": "user",
+                    "assistant_tag": "assistant",
+                },
+            }
+        }
+    )
+
+    with open("data/dataset_info.json", "w", encoding="utf-8") as f:
+        json.dump(dataset_info, f, ensure_ascii=False, indent=2)
+
+
 def create_dataset(
     model_name, num_samples, batch_size=32, data_dir="data", iteration=0
 ):
@@ -260,7 +284,16 @@ def create_dataset(
         f"{model_name.split('/')[-1].lower()}_dataset_{num_samples}_iter{iteration}"
     )
     data_dir = os.path.join(data_dir, dataset_name)
-    os.makedirs(data_dir, exist_ok=True)
+    if os.path.exists(f"{data_dir}/{dataset_name}.json"):
+        print(f"Dataset {dataset_name} already exists. Skipping creation.")
+
+        # Add dataset configuration
+        add_dataset_config(dataset_name, f"{dataset_name}/{dataset_name}.json")
+
+        return dataset_name
+    else:
+        print(f"Creating dataset {dataset_name}...")
+        os.makedirs(data_dir, exist_ok=True)
 
     # Define prompts and disorder types
     list_of_disorder_types = list(DISORDER_DESCRIPTION.keys())
@@ -397,25 +430,7 @@ def create_dataset(
     with open(f"{data_dir}/{dataset_name}.json", "w", encoding="utf-8") as f:
         json.dump(list_samples, f, ensure_ascii=False, indent=2)
 
-    with open("data/dataset_info.json", "r", encoding="utf-8") as f:
-        dataset_info = json.load(f)
-
-    dataset_info.update(
-        {
-            dataset_name: {
-                "file_name": f"{dataset_name}/{dataset_name}.json",
-                "formatting": "sharegpt",
-                "columns": {"messages": "messages", "audios": "audios"},
-                "tags": {
-                    "role_tag": "role",
-                    "content_tag": "content",
-                    "user_tag": "user",
-                    "assistant_tag": "assistant",
-                },
-            }
-        }
-    )
-    with open("data/dataset_info.json", "w", encoding="utf-8") as f:
-        json.dump(dataset_info, f, ensure_ascii=False, indent=2)
+    # Add dataset configuration
+    add_dataset_config(dataset_name, f"{dataset_name}/{dataset_name}.json")
 
     return dataset_name

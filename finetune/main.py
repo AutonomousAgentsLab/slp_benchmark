@@ -114,7 +114,9 @@ def main(args):
         train_config["model_name_or_path"] = current_model_name
         train_config["dataset"] = current_dataset
         train_config["max_samples"] = args.nsample
-        train_config["output_dir"] = f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}/ckpts"
+        train_config["output_dir"] = (
+            f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}/ckpts"
+        )
         train_config["per_device_train_batch_size"] = min(
             args.batch_size // num_gpus, 4
         )
@@ -127,7 +129,9 @@ def main(args):
         # Update export configuration
         export_config["model_name_or_path"] = current_model_name
         export_config["adapter_name_or_path"] = current_adapter_name
-        export_config["export_dir"] = f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}"
+        export_config["export_dir"] = (
+            f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}"
+        )
         current_model_name = export_config["export_dir"]
 
         # Save the updated configurations back to the files
@@ -169,9 +173,7 @@ def main(args):
                     save_path=export_config["export_dir"],
                 )
             )
-            if not os.path.exists(
-                f"{export_config['export_dir']}/spk_dict.pt"
-            ):
+            if not os.path.exists(f"{export_config['export_dir']}/spk_dict.pt"):
                 # Download the speaker dictionary if it does not exist
                 print(
                     "Downloading speaker dictionary for Qwen Omni model to export directory."
