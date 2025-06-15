@@ -168,9 +168,16 @@ def main(args):
                     save_path=export_config["export_dir"],
                 )
             )
-            os.system(
-                f"wget https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/main/spk_dict.pt -P {export_config['export_dir']}"
-            )
+            if not os.path.exists(
+                f"{export_config['export_dir']}/spk_dict.pt"
+            ):
+                # Download the speaker dictionary if it does not exist
+                print(
+                    "Downloading speaker dictionary for Qwen Omni model to export directory."
+                )
+                os.system(
+                    f"wget https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/main/spk_dict.pt -P {export_config['export_dir']}"
+                )
         else:
             os.system(LF_EXPORT_OTHER.format(export_config=current_export_config))
 
