@@ -16,6 +16,7 @@ from nltk import tokenize
 from tqdm import tqdm
 import editdistance
 import soundfile as sf
+import pandas as pd
 import random
 import re
 import os
@@ -350,12 +351,22 @@ def create_dataset(
             normal_audios.append(None)
 
     # Save normal speech audios
+    normal_audio_paths = []
     for i, audio in enumerate(normal_audios):
         if audio is None:
             print(f"Warning: Audio for transcript {i} is None, skipping save.")
             continue
         audio_file_path = os.path.join(data_dir, f"normal_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
+        normal_audio_paths.append(f"normal_speech_{i}.wav")
+
+    # Save normal transcripts to a CSV file
+    normal_transcripts_df = pd.DataFrame(
+        {"transcript": normal_transcripts, "audio": normal_audio_paths}
+    )
+    normal_transcripts_df.to_csv(
+        f"{data_dir}/{dataset_name}_normal_transcripts.csv", index=False
+    )
 
     # Generate disordered speech transcripts
     disordered_transcripts, disordered_audios = [], []
@@ -424,6 +435,7 @@ def create_dataset(
                 disordered_audios.append(None)
 
     # Save disordered speech audios
+    disorder_audio_paths = []
     for i, audio in enumerate(disordered_audios):
         if audio is None:
             print(
@@ -432,6 +444,18 @@ def create_dataset(
             continue
         audio_file_path = os.path.join(data_dir, f"disordered_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
+        disorder_audio_paths.append(f"disordered_speech_{i}.wav")
+
+    # Save disordered transcripts to a CSV file
+    disordered_transcripts_df = pd.DataFrame(
+        {
+            "transcript": disordered_transcripts,
+            "audio": disorder_audio_paths,
+        }
+    )
+    disordered_transcripts_df.to_csv(
+        f"{data_dir}/{dataset_name}_disordered_transcripts.csv", index=False
+    )
 
     # Save transcripts to a file
     list_samples = []
@@ -445,7 +469,7 @@ def create_dataset(
             {
                 "messages": [
                     {
-                        "content": "<audio>Transcribe this sound into text.",
+                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
                         "role": "user",
                     },
                     {"content": transcript, "role": "assistant"},
@@ -454,16 +478,19 @@ def create_dataset(
             }
         )
 
-    for i, transcript in enumerate(disordered_transcripts):
+    for i, transcript in enumerate(normal_transcripts):
         if disordered_audios[i] is None:
             continue
+
+        # Add disorder to the transcript
+        transcript = " ".join(word + "*" for word in transcript.split(" "))
 
         wav_path = os.path.join(dataset_name, f"disordered_speech_{i}.wav")
         list_samples.append(
             {
                 "messages": [
                     {
-                        "content": "<audio>Transcribe this sound into text.",
+                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
                         "role": "user",
                     },
                     {"content": transcript, "role": "assistant"},

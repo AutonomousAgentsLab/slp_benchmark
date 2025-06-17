@@ -5,6 +5,7 @@ torch==2.7.0
 vllm==0.9.1
 qwen_omni_utils
 nltk
+pandas
 av~=14.3.0
 scipy~=1.10
 pycocoevalcap~=1.2
