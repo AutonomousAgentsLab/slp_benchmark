@@ -355,6 +355,7 @@ def create_dataset(
     for i, audio in enumerate(normal_audios):
         if audio is None:
             print(f"Warning: Audio for transcript {i} is None, skipping save.")
+            normal_audio_paths.append("")
             continue
         audio_file_path = os.path.join(data_dir, f"normal_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
@@ -441,6 +442,7 @@ def create_dataset(
             print(
                 f"Warning: Audio for disordered transcript {i} is None, skipping save."
             )
+            disorder_audio_paths.append("")
             continue
         audio_file_path = os.path.join(data_dir, f"disordered_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
