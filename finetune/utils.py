@@ -1,6 +1,5 @@
 from constants import (
     SYSTEM_PROMPT,
-    TRANSCRIPT_GENERATION_PROMPT,
     NORMAL_SPEECH_GENERATION_PROMPT,
     DISORDERED_SPEECH_GENERATION_PROMPT,
     DISORDER_DESCRIPTION,
@@ -12,6 +11,7 @@ from transformers import (
     GenerationConfig,
 )
 from qwen_omni_utils import process_mm_info
+from datasets import load_dataset
 from nltk import tokenize
 from tqdm import tqdm
 import editdistance
@@ -21,7 +21,6 @@ import random
 import re
 import os
 import json
-
 
 def load_model(model_name, attn_implementation=None):
     if "qwen2.5-omni" in model_name.lower():
@@ -274,9 +273,146 @@ def add_dataset_config(dataset_name, file_name):
         json.dump(dataset_info, f, ensure_ascii=False, indent=2)
 
 
-def create_dataset(
-    model_name, num_samples, batch_size=32, data_dir="data", iteration=0
+def create_data_file(
+    dataset_name,
+    normal_transcripts,
+    normal_audio_paths,
+    disordered_original_transcripts,
+    disordered_audio_paths,
+    disordered_types,
+    data_dir="data",
 ):
+    """
+    Create a data file for the given dataset name and transcripts.
+
+    Args:
+        dataset_name (str): The name of the dataset
+        normal_transcripts (list): List of normal speech transcripts.
+        normal_audios (list): List of normal speech audio file paths.
+        disordered_audios (list): List of disordered speech audio file paths.
+        data_dir (str): The directory where the dataset will be saved.
+    """
+    # Save transcripts to a file
+    list_samples = []
+
+    for i, transcript in enumerate(normal_transcripts):
+        if normal_audio_paths[i] == "":
+            continue
+
+        wav_path = os.path.join(dataset_name, f"normal_speech_{i}.wav")
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
+                        "role": "user",
+                    },
+                    {"content": transcript, "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": (
+                            "<audio>Assess the speech for signs of typical development or potential speech-language disorder. "
+                            "Return one of the following options: 'typically_developing', 'substitution', 'omission', 'addition' "
+                            "or 'stuttering'. Do not return anything else."
+                        ),
+                        "role": "user",
+                    },
+                    {"content": "typically_developing", "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": (
+                            "<audio>Assess the speech for signs of typical development or potential speech-language disorder. "
+                            "Return one of the following options: 'typically_developing', 'articulation', "
+                            "or 'phonological'. Do not return anything else."
+                        ),
+                        "role": "user",
+                    },
+                    {"content": "typically_developing", "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+
+    for i, transcript in enumerate(disordered_original_transcripts):
+        if disordered_audio_paths[i] == "":
+            continue
+
+        # Add disorder to the transcript
+        transcript = " ".join(word + "*" for word in transcript.split(" "))
+
+        wav_path = os.path.join(dataset_name, f"disordered_speech_{i}.wav")
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
+                        "role": "user",
+                    },
+                    {"content": transcript, "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": (
+                            "<audio>Assess the speech for signs of typical development or potential speech-language disorder. "
+                            "Return one of the following options: 'typically_developing', 'substitution', 'omission', 'addition' "
+                            "or 'stuttering'. Do not return anything else."
+                        ),
+                        "role": "user",
+                    },
+                    {"content": disordered_types[i], "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+
+        if disordered_types[i] in ["substitution", "omission"]:
+            disordered_type = "articulation"
+        elif disordered_types[i] in ["addition", "stuttering"]:
+            disordered_type = "phonological"
+        else:
+            raise ValueError(f"Unsupported disorder type: {disordered_types[i]}")
+
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": (
+                            "<audio>Assess the speech for signs of typical development or potential speech-language disorder. "
+                            "Return one of the following options: 'typically_developing', 'articulation', "
+                            "or 'phonological'. Do not return anything else."
+                        ),
+                        "role": "user",
+                    },
+                    {"content": disordered_type, "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+
+    with open(f"{data_dir}/{dataset_name}.json", "w", encoding="utf-8") as f:
+        json.dump(list_samples, f, ensure_ascii=False, indent=2)
+
+
+def create_dataset(model_name, num_samples, data_dir="data", iteration=0, seed=42):
     """
     Create a dataset for the given model name and number of samples.
 
@@ -312,16 +448,14 @@ def create_dataset(
     trial = 1
 
     # Generate normal speech transcripts
-    normal_transcripts = inference(
-        model,
-        processor,
-        prompts=[TRANSCRIPT_GENERATION_PROMPT],
-        num_return_sequences=num_samples,
-        do_sample=True,
-        max_new_tokens=32,
-        return_audio=False,
-        generation_config=generation_config,
+    random.seed(seed)
+    tatoeba_dataset = load_dataset(
+        "Helsinki-NLP/tatoeba_mt",
+        language_pair="eng-eng",
+        split="validation",
+        trust_remote_code=True,
     )
+    normal_transcripts = random.choices(tatoeba_dataset["sourceString"], k=num_samples)
     normal_transcripts = verify_transcript(normal_transcripts)
 
     # Generate normal speech audios
@@ -342,7 +476,7 @@ def create_dataset(
                 generation_config=generation_config,
             )
             dc_transcript = post_process_transcripts(dc_transcript)
-            if dc_transcript[0] == transcript:
+            if dc_transcript[0].strip().lower() == transcript.strip().lower():
                 normal_audios.append(audio)
                 has_correct_audio = True
                 break
@@ -370,7 +504,7 @@ def create_dataset(
     )
 
     # Generate disordered speech transcripts
-    disordered_transcripts, disordered_audios = [], []
+    disordered_transcripts, disordered_original_transcripts, disordered_audios, disordered_types = [], [], [], []
     for transcript in tqdm(
         normal_transcripts, desc="Generating disordered speech audios"
     ):
@@ -393,18 +527,22 @@ def create_dataset(
             return_audio=True,
         )
         dc_transcripts = post_process_transcripts(dc_transcripts)
-        diff_count = editdistance.eval(dc_transcripts[0], transcript)
+        diff_count = editdistance.eval(dc_transcripts[0].strip().lower(), transcript.strip().lower())
         if diff_count > 0 and diff_count <= 10:
             disordered_transcripts.append(dc_transcripts[0])
+            disordered_original_transcripts.append(transcript)
             disordered_audios.append(audios)
+            disordered_types.append(disorder_type)
         else:
             # If the disordered transcript is the same as the normal one, retry
             for _ in range(10):  # Retry up to 10 times
                 disordered_transcript = make_disorder_transcript(
                     transcript, disorder_type
                 )
-                if disordered_transcript != transcript:
+                if disordered_transcript.strip().lower() != transcript.strip().lower():
                     disordered_transcripts.append(disordered_transcript)
+                    disordered_original_transcripts.append(transcript)
+                    disordered_types.append(disorder_type)
                     break
                 else:
                     disorder_type = random.choice(list_of_disorder_types)
@@ -427,7 +565,7 @@ def create_dataset(
                     generation_config=generation_config,
                 )
                 dc_transcript = post_process_transcripts(dc_transcript)
-                if dc_transcript[0] == disordered_transcript:
+                if dc_transcript[0].strip().lower() == disordered_transcript.strip().lower():
                     disordered_audios.append(audio)
                     has_correct_audio = True
                     break
@@ -436,73 +574,41 @@ def create_dataset(
                 disordered_audios.append(None)
 
     # Save disordered speech audios
-    disorder_audio_paths = []
+    disordered_audio_paths = []
     for i, audio in enumerate(disordered_audios):
         if audio is None:
             print(
                 f"Warning: Audio for disordered transcript {i} is None, skipping save."
             )
-            disorder_audio_paths.append("")
+            disordered_audio_paths.append("")
             continue
         audio_file_path = os.path.join(data_dir, f"disordered_speech_{i}.wav")
         save_sound_file(audio, audio_file_path)
-        disorder_audio_paths.append(f"disordered_speech_{i}.wav")
+        disordered_audio_paths.append(f"disordered_speech_{i}.wav")
 
     # Save disordered transcripts to a CSV file
     disordered_transcripts_df = pd.DataFrame(
         {
             "transcript": disordered_transcripts,
-            "audio": disorder_audio_paths,
+            "original_transcript": disordered_original_transcripts,
+            "disorder_type": disordered_types,
+            "audio": disordered_audio_paths,
         }
     )
     disordered_transcripts_df.to_csv(
         f"{data_dir}/{dataset_name}_disordered_transcripts.csv", index=False
     )
 
-    # Save transcripts to a file
-    list_samples = []
-
-    for i, transcript in enumerate(normal_transcripts):
-        if normal_audios[i] is None:
-            continue
-
-        wav_path = os.path.join(dataset_name, f"normal_speech_{i}.wav")
-        list_samples.append(
-            {
-                "messages": [
-                    {
-                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
-                        "role": "user",
-                    },
-                    {"content": transcript, "role": "assistant"},
-                ],
-                "audios": [wav_path],
-            }
-        )
-
-    for i, transcript in enumerate(normal_transcripts):
-        if disordered_audios[i] is None:
-            continue
-
-        # Add disorder to the transcript
-        transcript = " ".join(word + "*" for word in transcript.split(" "))
-
-        wav_path = os.path.join(dataset_name, f"disordered_speech_{i}.wav")
-        list_samples.append(
-            {
-                "messages": [
-                    {
-                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
-                        "role": "user",
-                    },
-                    {"content": transcript, "role": "assistant"},
-                ],
-                "audios": [wav_path],
-            }
-        )
-
-    with open(f"{data_dir}/{dataset_name}.json", "w", encoding="utf-8") as f:
-        json.dump(list_samples, f, ensure_ascii=False, indent=2)
+    # Create the final dataset file
+    create_data_file(
+        dataset_name,
+        normal_transcripts,
+        normal_audio_paths,
+        disordered_original_transcripts,
+        disordered_audio_paths,
+        disordered_types,
+        data_dir=data_dir,
+    )
 
     # Add dataset configuration
     add_dataset_config(dataset_name, f"{dataset_name}/{dataset_name}.json")

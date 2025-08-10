@@ -12,5 +12,61 @@
       "user_tag": "user",
       "assistant_tag": "assistant"
     }
+  },
+  "qwen2.5-omni-3b_dataset_1000_iter0": {
+    "file_name": "qwen2.5-omni-3b_dataset_1000_iter0/qwen2.5-omni-3b_dataset_1000_iter0.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b-iter_1_dataset_1000_iter1": {
+    "file_name": "qwen2.5-omni-3b-iter_1_dataset_1000_iter1/qwen2.5-omni-3b-iter_1_dataset_1000_iter1.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b-iter_2_dataset_1000_iter2": {
+    "file_name": "qwen2.5-omni-3b-iter_2_dataset_1000_iter2/qwen2.5-omni-3b-iter_2_dataset_1000_iter2.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b-iter_3_dataset_1000_iter3": {
+    "file_name": "qwen2.5-omni-3b-iter_3_dataset_1000_iter3/qwen2.5-omni-3b-iter_3_dataset_1000_iter3.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
   }
 }

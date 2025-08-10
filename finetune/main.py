@@ -83,15 +83,35 @@ def main(args):
     if num_gpus == 0:
         raise RuntimeError("Please set CUDA_VISIBLE_DEVICES.")
 
-    is_qwen_omni = (args.model_name == "Qwen/Qwen2.5-Omni-3B") or (
-        args.model_name == "Qwen/Qwen2.5-Omni-7B"
-    )
+    is_qwen_omni = args.model_name.lower().startswith("qwen/qwen2.5-omni")
     short_model_name = args.model_name.split("/")[-1].lower()
     current_model_name = args.model_name
     current_dataset = None
     current_adapter_name = None
     current_finetune_config = None
     current_export_config = None
+
+    # Run initial evaluation
+    # Log the evaluation command
+    print(
+        f"Running first evaluation command: {HELM_EVALUTE.format(evaluation_dir=f'{args.evaluation_dir}/{short_model_name.lower()}', model_name=current_model_name)}"
+    )
+
+    # Run evaluation command
+    if os.path.exists(f"{args.evaluation_dir}/{short_model_name}"):
+        print(
+            f"Evaluation directory {args.evaluation_dir}/{short_model_name} already exists. Skipping initial evaluation."
+        )
+    else:
+        os.system(
+            HELM_EVALUTE.format(
+                model_name=current_model_name.lower(),
+                evaluation_dir=f"{args.evaluation_dir}/{short_model_name}",
+            )
+        )
+
+    # Log the evaluation completion
+    print(f"Evaluation completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
     for iter in range(args.niteration):
         print(
@@ -102,8 +122,8 @@ def main(args):
         current_dataset = create_dataset(
             model_name=current_model_name,
             num_samples=args.nsample,
-            batch_size=args.batch_size,
             iteration=iter,
+            seed=iter + 42,
         )
 
         # Read the training and export configurations
@@ -113,7 +133,7 @@ def main(args):
         # Update configurations with command line arguments
         train_config["model_name_or_path"] = current_model_name
         train_config["dataset"] = current_dataset
-        train_config["max_samples"] = args.nsample * 2 # Both male and female speech
+        train_config["max_samples"] = args.nsample * 2  # Both male and female speech
         train_config["output_dir"] = (
             f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}/ckpts"
         )
@@ -160,29 +180,34 @@ def main(args):
             f"Running finetuning command: {LF_FINETUNE.format(train_config=current_finetune_config, export_config=current_export_config)}"
         )
         # Run finetuning command
-        os.system(
-            LF_FINETUNE.format(
-                train_config=current_finetune_config,
+        if os.path.exists(f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}"):
+            print(
+                f"Finetuning directory {args.finetuning_dir}/{short_model_name}-iter_{iter + 1} already exists. Skipping finetuning."
             )
-        )
-        if is_qwen_omni:
-            os.system(
-                LF_EXPORT_QWEN_OMNI.format(
-                    base_model=export_config["model_name_or_path"],
-                    checkpoint=export_config["adapter_name_or_path"],
-                    save_path=export_config["export_dir"],
-                )
-            )
-            if not os.path.exists(f"{export_config['export_dir']}/spk_dict.pt"):
-                # Download the speaker dictionary if it does not exist
-                print(
-                    "Downloading speaker dictionary for Qwen Omni model to export directory."
-                )
-                os.system(
-                    f"wget https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/main/spk_dict.pt -P {export_config['export_dir']}"
-                )
         else:
-            os.system(LF_EXPORT_OTHER.format(export_config=current_export_config))
+            os.system(
+                LF_FINETUNE.format(
+                    train_config=current_finetune_config,
+                )
+            )
+            if is_qwen_omni:
+                os.system(
+                    LF_EXPORT_QWEN_OMNI.format(
+                        base_model=export_config["model_name_or_path"],
+                        checkpoint=export_config["adapter_name_or_path"],
+                        save_path=export_config["export_dir"],
+                    )
+                )
+                if not os.path.exists(f"{export_config['export_dir']}/spk_dict.pt"):
+                    # Download the speaker dictionary if it does not exist
+                    print(
+                        "Downloading speaker dictionary for Qwen Omni model to export directory."
+                    )
+                    os.system(
+                        f"wget https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/main/spk_dict.pt -P {export_config['export_dir']}"
+                    )
+            else:
+                os.system(LF_EXPORT_OTHER.format(export_config=current_export_config))
 
         # Log the finetuning completion
         print(f"Finetuning completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -198,12 +223,17 @@ def main(args):
         )
 
         # Run evaluation command
-        os.system(
-            HELM_EVALUTE.format(
-                model_name=current_model_name,
-                evaluation_dir=f"{args.evaluation_dir}/{short_model_name}-iter_{iter + 1}",
+        if os.path.exists(f"{args.evaluation_dir}/{short_model_name}-iter_{iter + 1}"):
+            print(
+                f"Evaluation directory {args.evaluation_dir}/{short_model_name}-iter_{iter + 1} already exists. Skipping evaluation."
             )
-        )
+        else:
+            os.system(
+                HELM_EVALUTE.format(
+                    model_name=current_model_name,
+                    evaluation_dir=f"{args.evaluation_dir}/{short_model_name}-iter_{iter + 1}",
+                )
+            )
 
         # Log the evaluation completion
         print(f"Evaluation completed at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
