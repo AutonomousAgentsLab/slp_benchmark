@@ -56,6 +56,7 @@ helm-run --run-entries \
 SYSTEM_PROMPT = "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."
 NORMAL_SPEECH_GENERATION_PROMPT = "Repeat exactly the following sentence and do not alter it. Return only the sentence and nothing else. The sentence is: {transcript}"
 DISORDERED_SPEECH_GENERATION_PROMPT = """Assuming you are a child with speech disordered. {disorder_description} Generate a corresponding transcript with the `{disorder_type} disorder` when the child say: "{transcript}". Return only the transcript text and nothing else."""
+VERIFICATION_PROMPT = """You are a highly experienced Speech-Language Pathologist (SLP). An audio recording will be provided, typically consisting of a speech prompt from a pathologist followed by a child's repetition. The prompt the child is trying to repeat is as follows: {words}. Based on your professional expertise: 1. Assess the child's speech in the recording for signs of typical development or potential speech-language disorder. 2. Conclude your analysis with one of the following labels only: 'typically_developing' or 'speech_disorder'. 3. Provide your response as the correct label without any additional explanation, commentary, or unnecessary text."""  # noqa: E501
 
 DISORDER_DESCRIPTION = {
     "addition": "The children with `addition disorder` will insert of an extra sound into a word.",
@@ -66,3 +67,4 @@ DISORDER_DESCRIPTION = {
 
 # set use audio in video
 USE_AUDIO_IN_VIDEO = True
+SAMPLE_RATE = 24000
