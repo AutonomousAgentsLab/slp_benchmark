@@ -190,6 +190,7 @@ def verify_speech(transcript, audio, label, model, processor, generation_config)
     """
     audio_path = get_temp_file_path(suffix=".wav")
     save_sound_file(audio, audio_path)
+    label_words = label.split("_")
     output = inference(
         model,
         processor,
@@ -201,7 +202,7 @@ def verify_speech(transcript, audio, label, model, processor, generation_config)
         return_audio=False,
         generation_config=generation_config,
     )
-    if label.lower() in output[0].strip().lower():
+    if all([word.lower() in output[0].strip().lower() for word in label_words]):
         return True
 
     return False
@@ -267,20 +268,22 @@ def make_disorder_transcript(normal_transcript, disorder_type, error_rate=0.3):
         # Insert a random vowel somewhere in the word
         insert_pos = random.randint(1, len(word) - 1)
         insert_char = random.choice(vowels)
-        return word[:insert_pos] + insert_char + word[insert_pos:]
+        return word[:insert_pos] + " " + insert_char + " " + word[insert_pos:]
 
     def apply_omission(word):
         if len(word) <= 1:
             return word
         # Drop a random character (not punctuation)
         omit_pos = random.randint(0, len(word) - 1)
-        return word[:omit_pos] + word[omit_pos + 1 :]
+        num_omitted = random.randint(1, 3)  # Omit 1 or 2 characters
+        return word[:omit_pos] + " " + word[omit_pos + num_omitted :]
 
     def apply_stuttering(word):
         # Repeat first phoneme-like unit (simplified to first letter or first consonant-vowel combo)
         match = re.match(r"^([^aeiou]*[aeiou]?)", word, re.IGNORECASE)
         prefix = match.group(0) if match else word[0]
-        return f"{prefix}-{prefix}-{word}"
+        words = [prefix] * random.randint(1, 5) + [word]
+        return " ".join(words)
 
     # Mapping disorder to function
     disorder_fn = {
@@ -498,8 +501,8 @@ def create_dataset(model_name, num_samples, data_dir="data", iteration=0, seed=4
 
     # Define prompts and disorder types
     list_of_disorder_types = list(DISORDER_DESCRIPTION.keys())
-    list_speakers = ["Chelsea", "Ethan"]
-    genders = {"Chelsea": "female", "Ethan": "male"}
+    list_speakers = ["Chelsie", "Ethan"]
+    genders = {"Chelsie": "female", "Ethan": "male"}
     trial = 1
 
     # Generate normal speech transcripts
@@ -609,7 +612,7 @@ def create_dataset(model_name, num_samples, data_dir="data", iteration=0, seed=4
             # If the disordered transcript is the same as the normal one, retry
             for _ in range(10):  # Retry up to 10 times
                 disordered_transcript = make_disorder_transcript(
-                    transcript, disorder_type
+                    transcript, disorder_type, error_rate=0.5
                 )
                 if disordered_transcript.strip().lower() != transcript.strip().lower():
                     disordered_transcripts.append(disordered_transcript)
