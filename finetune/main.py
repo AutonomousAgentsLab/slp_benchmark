@@ -133,7 +133,7 @@ def main(args):
         # Update configurations with command line arguments
         train_config["model_name_or_path"] = current_model_name
         train_config["dataset"] = current_dataset
-        train_config["max_samples"] = args.nsample * 2  # Both male and female speech
+        train_config["max_samples"] = args.nsample * 10  # Both male and female speech
         train_config["output_dir"] = (
             f"{args.finetuning_dir}/{short_model_name}-iter_{iter + 1}/ckpts"
         )

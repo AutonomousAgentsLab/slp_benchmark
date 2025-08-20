@@ -361,7 +361,12 @@ def create_data_file(
             {
                 "messages": [
                     {
-                        "content": "<audio>Transcribe this sound into text. If the speech is disordered, please mark the words with an asterisk.",
+                        "content": (
+                            "<audio>You are a highly experienced Speech-Language Pathologist (SLP). "
+                            "An audio recording of a child’s voice will be provided. "
+                            "Based on your expertise transcribe the child's speech into text. Try to understand what the child is expected to say. "
+                            "If the speech is disordered, please mark the words with an asterisk."
+                        ),
                         "role": "user",
                     },
                     {"content": transcript, "role": "assistant"},
@@ -374,7 +379,29 @@ def create_data_file(
                 "messages": [
                     {
                         "content": (
-                            "<audio>Assess the speech for signs of typical development or potential speech-language disorder. "
+                            "<audio>You are a highly experienced Speech-Language Pathologist (SLP). "
+                            "An audio recording of a child’s voice will be provided. "
+                            f"The child is attempting to say: \"{transcript}\". "
+                            "Based on your professional expertise, analyze the child’s speech production in the recording to determine whether it indicates a potential speech-language disorder (addition, substitution, omission, stuttering). "
+                            "Respond with one of the following labels only: `speech_disorder`, `typically_developing`. "
+                            "Do not include any explanation or additional text in your response."
+                        ),
+                        "role": "user",
+                    },
+                    {"content": "typically_developing", "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": (
+                            "<audio>You are a highly experienced Speech-Language Pathologist (SLP). "
+                            "An audio recording of a child’s voice will be provided. "
+                            f"The child is attempting to say: \"{transcript}\". "
+                            "Assess the speech for signs of typical development or potential speech-language disorder. "
                             "Return one of the following options: 'typically_developing', 'substitution', 'omission', 'addition' "
                             "or 'stuttering'. Do not return anything else."
                         ),
@@ -391,7 +418,10 @@ def create_data_file(
                 "messages": [
                     {
                         "content": (
-                            "<audio>Assess the speech for signs of typical development or potential speech-language disorder. "
+                            "<audio>You are a highly experienced Speech-Language Pathologist (SLP). "
+                            "An audio recording of a child’s voice will be provided. "
+                            f"The child is attempting to say: \"{transcript}\". "
+                            "Assess the speech for signs of typical development or potential speech-language disorder. "
                             "Return one of the following options: 'typically_developing', 'articulation', "
                             "or 'phonological'. Do not return anything else."
                         ),
@@ -419,6 +449,26 @@ def create_data_file(
                         "role": "user",
                     },
                     {"content": transcript, "role": "assistant"},
+                ],
+                "audios": [wav_path],
+            }
+        )
+
+        list_samples.append(
+            {
+                "messages": [
+                    {
+                        "content": (
+                            "<audio>You are a highly experienced Speech-Language Pathologist (SLP). "
+                            "An audio recording of a child’s voice will be provided. "
+                            f"The child is attempting to say: \"{transcript}\". "
+                            "Based on your professional expertise, analyze the child’s speech production in the recording to determine whether it indicates a potential speech-language disorder (addition, substitution, omission, stuttering). "
+                            "Respond with one of the following labels only: `speech_disorder`, `typically_developing`. "
+                            "Do not include any explanation or additional text in your response."
+                        ),
+                        "role": "user",
+                    },
+                    {"content": "speech_disorder", "role": "assistant"},
                 ],
                 "audios": [wav_path],
             }
@@ -603,7 +653,7 @@ def create_dataset(model_name, num_samples, data_dir="data", iteration=0, seed=4
             processor,
             generation_config,
         )
-        if diff_count > 0 and diff_count <= 10 and audio_verified:
+        if diff_count > 0 and diff_count <= 20 and audio_verified:
             disordered_transcripts.append(dc_transcripts[0])
             disordered_original_transcripts.append(transcript)
             disordered_audios.append(audio)
@@ -801,6 +851,9 @@ def adult_to_child_voice(input_sound, gender):
         output_wav (str): Path to save output WAV file.
         gender (str): 'male' or 'female'
     """
+    if random.random() < 0.5:
+        return input_sound
+
     # Load audio
     x = apply_3band_eq(input_sound, sr=SAMPLE_RATE)
     if x.ndim > 1:  # Convert stereo to mono
