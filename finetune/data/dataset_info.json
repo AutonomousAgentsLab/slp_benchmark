@@ -68,5 +68,75 @@
       "user_tag": "user",
       "assistant_tag": "assistant"
     }
+  },
+  "qwen2.5-omni-3b_dataset_10_iter0": {
+    "file_name": "qwen2.5-omni-3b_dataset_10_iter0/qwen2.5-omni-3b_dataset_10_iter0.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b_dataset_200_iter0": {
+    "file_name": "qwen2.5-omni-3b_dataset_200_iter0/qwen2.5-omni-3b_dataset_200_iter0.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b-iter_1_dataset_200_iter1": {
+    "file_name": "qwen2.5-omni-3b-iter_1_dataset_200_iter1/qwen2.5-omni-3b-iter_1_dataset_200_iter1.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b_dataset_500_iter0": {
+    "file_name": "qwen2.5-omni-3b_dataset_500_iter0/qwen2.5-omni-3b_dataset_500_iter0.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
+  "qwen2.5-omni-3b-iter_4_dataset_1000_iter4": {
+    "file_name": "qwen2.5-omni-3b-iter_4_dataset_1000_iter4/qwen2.5-omni-3b-iter_4_dataset_1000_iter4.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "audios": "audios"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
   }
 }

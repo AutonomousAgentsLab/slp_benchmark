@@ -6,16 +6,16 @@ trust_remote_code: true
 stage: sft
 do_train: true
 finetuning_type: lora
-lora_rank: 32
+lora_rank: 16
 lora_dropout: 0.1
-lora_alpha: 64
+lora_alpha: 32
 lora_target: all
 
 ### dataset
 dataset: ultrasuite
 template: qwen2_omni
 cutoff_len: 4096
-max_samples: 2000
+max_samples: 100000
 overwrite_cache: true
 preprocessing_num_workers: 16
 dataloader_num_workers: 4
