@@ -1,7 +1,0 @@
-{
-    "prompts": [
-      {"id": "v2.1", "text": "You are a highly experienced Speech-Language Pathologist (SLP). This kid is {age} years old. The prompt text with utterance recording date/time is {trans}. Based on your professional expertise, focus on identifying whether the child's speech indicates typical development or signs of a speech-language disorder. Conclude your analysis with only 'Healthy' or 'Unhealthy' (indicating potential concerns). Do not provide any explanation for your conclusion."},
-      {"id": "v2.2", "text": "Explain quantum mechanics in simple terms."},
-      {"id": "v3.1", "text": "Generate a poem about the sea."}
-    ]
-  }

@@ -1,1 +1,0 @@
-'''A example script to run online inference with vLLM'''
