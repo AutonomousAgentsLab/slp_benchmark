@@ -22,7 +22,7 @@ helm-run --run-entries \
 
 # ASR Classification
 helm-run --run-entries \
-    ultra_suite_classification:model={model_name} \
+    ultra_suite_asr_classification:model={model_name} \
     --suite asr-suite \
     --output-path {evaluation_dir} \
     --disable-cache \
