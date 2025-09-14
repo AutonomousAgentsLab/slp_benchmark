@@ -164,3 +164,7 @@ cython_debug/
 logs/*
 
 *.ipynb
+finetune/data/
+finetune/*results
+finetune/configs
+finetune/prod_env
