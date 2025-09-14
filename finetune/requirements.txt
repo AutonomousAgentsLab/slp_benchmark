@@ -20,4 +20,4 @@ einops~=0.7.0
 editdistance==0.8.1
 pyworld==0.3.5
 llamafactory @ git+https://github.com/martinakaduc/LLaMA-Factory.git@d2998aea27cb4c1042f7f5975eed1c101bd2963d
-crfm-helm @ git+https://github.com/martinakaduc/helm.git@2938de65e37207aea45b29e0525bc0f5933ba36e
+crfm-helm @ git+https://github.com/martinakaduc/helm.git@4fbdb227e3a18c20faa0af356aa2470b42c99a5d
